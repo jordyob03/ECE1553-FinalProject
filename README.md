@@ -3,7 +3,7 @@
 
 ## Overview
 
-This project investigates lightweight deep learning
+This project investigates deep learning
 architectures for removing motion artifacts from EEG
 signals using movement information from inertial sensors.
 
