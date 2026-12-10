@@ -3,7 +3,7 @@
     python -m src.plot_denoised [--results results] [--n_test 5]
 
 Needs results/<model>_best.pt from `python -m src.train`.
-Writes results/denoised/TrialN.png (one per held-out trial).
+Writes results/denoised/eeg_N.png (one per held-out trial).
 """
 import argparse
 from pathlib import Path
@@ -15,7 +15,7 @@ import numpy as np
 import torch
 
 from .models import MODELS
-from .preprocessing import FS, TRIM, load_trial, trial_files, window
+from .preprocessing import DEFAULT_RAW_DIR, FS, TRIM, load_trial, trial_files, window
 
 
 @torch.no_grad()
@@ -28,7 +28,7 @@ def denoise(model, noisy, imu, size=FS):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raw", default="data/raw/physionet/EEG-csv")
+    ap.add_argument("--raw", default=DEFAULT_RAW_DIR, type=Path)
     ap.add_argument("--results", default="results")
     ap.add_argument("--n_test", type=int, default=5)
     ap.add_argument("--zoom", type=float, default=10.0, help="zoom length (s)")

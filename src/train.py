@@ -17,6 +17,7 @@ from torch.utils.data import DataLoader
 from .dataset import build_datasets
 from .evaluate import baseline, evaluate
 from .models import MODELS
+from .preprocessing import DEFAULT_RAW_DIR
 
 
 def plot_curves(history, base, out):
@@ -47,7 +48,7 @@ def plot_metrics(df, out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raw", default="data/raw/physionet/EEG-csv")
+    ap.add_argument("--raw", default=DEFAULT_RAW_DIR, type=Path)
     ap.add_argument("--epochs", type=int, default=15)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--out", default="results")

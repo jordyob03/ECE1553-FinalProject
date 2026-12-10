@@ -1,4 +1,4 @@
-"""Load PhysioNet trials and turn them into aligned (noisy, imu, clean) arrays.
+"""Load synchronized PhysioNet EEG records as (noisy, clean, imu) arrays.
 
 Despite what the dataset README implies, channel 2 (eeg_2) is the one that
 shows motion artifacts and channel 1 (eeg_1) is the clean reference (verified:
@@ -8,26 +8,22 @@ the noisy input and eeg_1 the denoising target.
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
+import wfdb
 from scipy.signal import butter, filtfilt, resample_poly
 
-EEG_FS, ACC_FS, FS = 2048, 200, 256  # FS = common working rate
+DEFAULT_RAW_DIR = Path("data/raw/physionet/wfdb")
+RECORD_FS, FS = 2048, 256
 TRIM = 5  # seconds trimmed from each end of a trial
-COLS = ["idx", "eeg_1", "eeg_2", "eeg_trig", "a1x", "a1y", "a1z",
-        "a2x", "a2y", "a2z", "acc_trig"]
-ACC_COLS = ["a1x", "a1y", "a1z", "a2x", "a2y", "a2z"]
+SIGNAL_CHANNELS = [0, 1, 3, 4, 5, 6, 7, 8]  # two EEG channels and six accelerometer axes
 
 
 def load_trial(path):
     """Return (noisy[T], clean[T], imu[6, T]) at FS Hz, normalised."""
-    df = pd.read_csv(path, header=None, names=COLS)
-    eeg = df[["eeg_1", "eeg_2"]].dropna().to_numpy().T
-    acc = df[ACC_COLS].dropna().to_numpy().T
-
-    eeg = resample_poly(eeg, FS, EEG_FS, axis=1)
-    t_old = np.arange(acc.shape[1]) / ACC_FS
-    t_new = np.arange(eeg.shape[1]) / FS
-    acc = np.stack([np.interp(t_new, t_old, a) for a in acc])
+    record = wfdb.rdrecord(str(Path(path).with_suffix("")), channels=SIGNAL_CHANNELS)
+    if record.fs != RECORD_FS:
+        raise ValueError(f"{path}: expected a synchronized {RECORD_FS} Hz record, got {record.fs} Hz")
+    signals = resample_poly(record.p_signal.T, FS, RECORD_FS, axis=1)
+    eeg, acc = signals[:2], signals[2:]
 
     b, a = butter(2, 0.5 / (FS / 2), "high")  # drop DC / drift
     eeg = filtfilt(b, a, eeg, axis=1)
@@ -43,8 +39,11 @@ def load_trial(path):
 
 
 def trial_files(raw_dir):
-    return sorted(Path(raw_dir).glob("Trial*.csv"),
-                  key=lambda p: int(p.stem.replace("Trial", "")))
+    files = sorted(Path(raw_dir).glob("eeg_*.hea"),
+                   key=lambda p: int(p.stem.removeprefix("eeg_")))
+    if not files:
+        raise FileNotFoundError(f"No PhysioNet WFDB headers (eeg_*.hea) in {raw_dir}")
+    return files
 
 
 def window(noisy, clean, imu, size=FS, stride=FS // 4):  # 1 s windows, 0.25 s hop
