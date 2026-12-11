@@ -4,4 +4,4 @@ These 23 WFDB records (headers, signals, and trigger annotations) are redistribu
 
 PhysioNet aligned the EEG and accelerometer data using trigger transitions. The supplied SHA256SUMS.txt is the original full-dataset manifest. This directory includes only the synchronized EEG subset.
 
-Original research citation: Sweeney KT, Ayaz H, Ward TE, Izzetoglu M, McLoone SF, Onaral B. A Methodology for Validating Artifact Removal Techniques for Physiological Signals. IEEE Transactions on Information Technology in Biomedicine 16(5), 918–926 (2012). https://doi.org/10.1109/TITB.2012.2207409
+Original research citation: Sweeney KT, Ayaz H, Ward TE, Izzetoglu M, McLoone SF, Onaral B. A Methodology for Validating Artifact Removal Techniques for Physiological Signals. IEEE Transactions on Information Technology in Biomedicine 16(5), 918–926 (2012). https://doi.org/10.1109/TITB.2012.2207400

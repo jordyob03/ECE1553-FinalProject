@@ -30,9 +30,8 @@ from PhysioNet.
 Dataset:
 https://physionet.org/content/motion-artifact/1.0.0/
 
-Download the synchronized PhysioBank (WFDB) EEG records into
-`data/raw/physionet/wfdb/`. Each trial needs its matching `eeg_N.hea` and
-`eeg_N.dat` files for N = 1–23.
+The synchronized PhysioBank (WFDB) EEG records for trials 1–23 are included in
+[`data/raw/physionet/wfdb/`](data/raw/physionet/wfdb/), with source and license information.
 
 Each trial is about 9 minutes with two EEG channels and two 3-axis
 accelerometers. PhysioNet aligned the channels using the recorded trigger
