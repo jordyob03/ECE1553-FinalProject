@@ -23,26 +23,26 @@ Three architectures are compared (all in `src/models/`):
 
 ## Dataset
 
-The project initially uses the publicly available
+The project uses the publicly available
 Motion Artifact Contaminated fNIRS and EEG dataset
 from PhysioNet.
 
 Dataset:
 https://physionet.org/content/motion-artifact/1.0.0/
 
-Download the EEG CSVs into `data/raw/physionet/EEG-csv/` (`Trial1.csv` ...
-`Trial23.csv`).
+The synchronized PhysioBank (WFDB) EEG records for trials 1–23 are included in
+[`data/raw/physionet/wfdb/`](data/raw/physionet/wfdb/), with source and license information.
 
-Each trial is about 9 minutes with two EEG channels (2048 Hz) and two 3-axis
-accelerometers (200 Hz). **Note:** the dataset README says channel 1 is
-contaminated, but the data shows the opposite. `eeg_2` varies with
-accelerometer motion and `eeg_1` does not. So `eeg_2` is used as the noisy
-input and `eeg_1` as the clean target.
+Each trial is about 9 minutes with two EEG channels and two 3-axis
+accelerometers. PhysioNet aligned the channels using the recorded trigger
+edges and resampled the accelerometer signals to the EEG rate of 2048 Hz.
+The loader uses EEG2 as the noisy input and EEG1 as the reference.
 
 ### Preprocessing
 
-EEG is resampled to 256 Hz and the accelerometers are interpolated to match.
-Signals are high-passed at 0.5 Hz, normalised by the clean channel's std, and
+EEG and accelerometer signals are jointly downsampled to 256 Hz.
+EEG is high-passed at 0.5 Hz and normalised by the reference channel's std.
+Each accelerometer axis is standardised per trial.
 5 s are trimmed from each end of a trial (filter transients). Trials are cut
 into 1 s windows with a 0.25 s hop. Trials 19-23 are held out for testing
 (split by trial, so no window overlap leaks between train and test).
@@ -107,12 +107,15 @@ Outputs in `results/`:
 | `history.json` | per-epoch train loss and test metrics |
 | `training_curves.png` | train loss, test MSE and test correlation per epoch |
 | `metrics_comparison.png` | bar charts of final metrics |
-| `denoised/TrialN.png` | each held-out trial: contaminated input vs. each model's output vs. clean reference |
+| `denoised/eeg_N.png` | each held-out trial: contaminated input vs. each model's output vs. clean reference |
 
 Metrics are MSE and correlation against the clean channel (`eeg_1`), computed
 on normalised signals.
 
 ## Preliminary results (5 epochs)
+
+These results were generated with the original CSV pipeline, before the
+switch to synchronized WFDB records.
 
 | Model | MSE | Correlation |
 |---|---|---|
