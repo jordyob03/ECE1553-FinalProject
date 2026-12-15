@@ -1,0 +1,18 @@
+{
+  "no_denoising": {
+    "mse": 0.00012586181915988094,
+    "cc": 0.7390148061933414
+  },
+  "motion_adaptive": {
+    "mse": 3.099031390047715e-05,
+    "cc": 0.618636697184437,
+    "kernel_size": 5,
+    "stride": 1,
+    "dilation": 2,
+    "eeg_gate": true,
+    "params": 32546,
+    "best_epoch": 5,
+    "best_val_mse": 1.8645371621660272e-05,
+    "eeg_coefficient": 1.0303239822387695
+  }
+}

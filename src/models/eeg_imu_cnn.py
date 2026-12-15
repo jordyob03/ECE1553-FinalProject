@@ -1,18 +1,34 @@
 import torch
 import torch.nn as nn
+from torch.nn.functional import interpolate
 
 
 class EEGIMUCNN(nn.Module):
     """Model 2: EEG and IMU concatenated as input channels (early fusion)."""
 
-    def __init__(self, imu_ch=6, ch=32):
+    def __init__(self, imu_ch=6, ch=32, kernel_size=7, stride=1, dilation=1,
+                 batch_norm=True):
         super().__init__()
+        padding = dilation * (kernel_size - 1) // 2
+
+        def conv(in_channels, out_channels, step=1):
+            return nn.Conv1d(in_channels, out_channels, kernel_size, stride=step,
+                             dilation=dilation, padding=padding)
+
+        def norm():
+            return [nn.BatchNorm1d(ch)] if batch_norm else []
+
+        self.stride = stride
         self.net = nn.Sequential(
-            nn.Conv1d(1 + imu_ch, ch, 7, padding=3), nn.ReLU(),
-            nn.Conv1d(ch, ch, 7, padding=3), nn.ReLU(),
-            nn.Conv1d(ch, ch, 7, padding=3), nn.ReLU(),
-            nn.Conv1d(ch, 1, 7, padding=3),
+            conv(1 + imu_ch, ch, stride), *norm(), nn.ReLU(),
+            conv(ch, ch), *norm(), nn.ReLU(),
+            conv(ch, ch), *norm(), nn.ReLU(),
+            conv(ch, 1),
         )
 
     def forward(self, eeg, imu):
-        return self.net(torch.cat([eeg, imu], dim=1))
+        output = self.net(torch.cat([eeg, imu], dim=1))
+        if self.stride != 1:
+            output = interpolate(output, scale_factor=self.stride, mode="linear",
+                                 align_corners=False)[..., :eeg.size(-1)]
+        return output

@@ -1,0 +1,141 @@
+{
+  "eeg_cnn": [
+    {
+      "best_epoch": 5,
+      "val_mse": 1.3274208065433247e-05,
+      "val_cc": 0.809166841142066
+    }
+  ],
+  "eeg_imu_cnn": [
+    {
+      "kernel_size": 5,
+      "stride": 1,
+      "dilation": 1,
+      "best_epoch": 5,
+      "val_mse": 0.00012574873605387883,
+      "val_cc": 0.10817102859609992
+    },
+    {
+      "kernel_size": 5,
+      "stride": 1,
+      "dilation": 2,
+      "best_epoch": 5,
+      "val_mse": 8.550505090045603e-05,
+      "val_cc": 0.1425922086268518
+    },
+    {
+      "kernel_size": 5,
+      "stride": 2,
+      "dilation": 1,
+      "best_epoch": 5,
+      "val_mse": 0.00012180472220718119,
+      "val_cc": 0.16936334372129877
+    },
+    {
+      "kernel_size": 5,
+      "stride": 2,
+      "dilation": 2,
+      "best_epoch": 5,
+      "val_mse": 0.00014557461238901288,
+      "val_cc": 0.1650127998920261
+    },
+    {
+      "kernel_size": 7,
+      "stride": 1,
+      "dilation": 1,
+      "best_epoch": 5,
+      "val_mse": 0.00011777931419888212,
+      "val_cc": 0.06617643971684185
+    },
+    {
+      "kernel_size": 7,
+      "stride": 1,
+      "dilation": 2,
+      "best_epoch": 4,
+      "val_mse": 0.0004252403915289762,
+      "val_cc": 0.004198276792252426
+    },
+    {
+      "kernel_size": 7,
+      "stride": 2,
+      "dilation": 1,
+      "best_epoch": 5,
+      "val_mse": 0.0013704808621570982,
+      "val_cc": 0.161619414496358
+    },
+    {
+      "kernel_size": 7,
+      "stride": 2,
+      "dilation": 2,
+      "best_epoch": 4,
+      "val_mse": 0.00045591396816488963,
+      "val_cc": 0.06981152903280978
+    }
+  ],
+  "motion_adaptive": [
+    {
+      "kernel_size": 5,
+      "stride": 1,
+      "dilation": 1,
+      "best_epoch": 5,
+      "val_mse": 3.7971758780057476e-05,
+      "val_cc": 0.5844260209602665
+    },
+    {
+      "kernel_size": 5,
+      "stride": 1,
+      "dilation": 2,
+      "best_epoch": 5,
+      "val_mse": 2.178691543575357e-05,
+      "val_cc": 0.7080327110428676
+    },
+    {
+      "kernel_size": 5,
+      "stride": 2,
+      "dilation": 1,
+      "best_epoch": 5,
+      "val_mse": 4.834670773199216e-05,
+      "val_cc": 0.5056512832941924
+    },
+    {
+      "kernel_size": 5,
+      "stride": 2,
+      "dilation": 2,
+      "best_epoch": 5,
+      "val_mse": 2.5801221260701536e-05,
+      "val_cc": 0.6288927787308655
+    },
+    {
+      "kernel_size": 7,
+      "stride": 1,
+      "dilation": 1,
+      "best_epoch": 5,
+      "val_mse": 2.0772314956287074e-05,
+      "val_cc": 0.7043393597117072
+    },
+    {
+      "kernel_size": 7,
+      "stride": 1,
+      "dilation": 2,
+      "best_epoch": 5,
+      "val_mse": 1.8738212070947387e-05,
+      "val_cc": 0.6917453135792392
+    },
+    {
+      "kernel_size": 7,
+      "stride": 2,
+      "dilation": 1,
+      "best_epoch": 5,
+      "val_mse": 1.7651266938536174e-05,
+      "val_cc": 0.6901686110847147
+    },
+    {
+      "kernel_size": 7,
+      "stride": 2,
+      "dilation": 2,
+      "best_epoch": 5,
+      "val_mse": 1.9452960464010614e-05,
+      "val_cc": 0.6941461606657124
+    }
+  ]
+}

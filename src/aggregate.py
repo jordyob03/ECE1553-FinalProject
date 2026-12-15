@@ -10,16 +10,16 @@ import argparse
 import re
 from pathlib import Path
 
-import torch
-
 from .dataset import build_datasets
 from .evaluate import baseline, evaluate
 from .models import MODELS
+from .plot_denoised import load_checkpoint
 from .preprocessing import DEFAULT_RAW_DIR
 from .train import summarize
 
-EPOCH = re.compile(r"seed (\d+) (\w+) epoch (\d+)/\d+ train=([\d.]+) "
-                   r"val_mse=([\d.]+) val_cc=(-?[\d.]+)")
+NUMBER = r"([-+\d.eE]+)"
+EPOCH = re.compile(rf"seed (\d+) (\w+) epoch (\d+)/\d+ train={NUMBER} "
+                   rf"val_mse={NUMBER} val_cc={NUMBER}")
 DONE = re.compile(r"==> seed (\d+) (\w+): test")
 
 
@@ -47,18 +47,27 @@ def main():
     print("complete seeds:", seeds)
     history = {n: {s: h[s] for s in seeds} for n, h in history.items()}
 
-    data = build_datasets(args.raw, args.n_test, args.n_val)
-    base_val, base = baseline(data["val"]), baseline(data["test"])
+    if not seeds:
+        ap.error("No complete seeds found in the training log")
+
+    datasets = {}
     rows = []
     for seed in seeds:
-        for name, cls in MODELS.items():
-            model = cls(); model.load_state_dict(torch.load(out / f"{name}_seed{seed}_best.pt"))
-            r = evaluate(model, data["test"])
+        for name in MODELS:
+            model, normalize = load_checkpoint(out / f"{name}_seed{seed}_best.pt", name)
+            if datasets and normalize not in datasets:
+                ap.error("Checkpoints use different preprocessing settings")
+            if normalize not in datasets:
+                datasets[normalize] = build_datasets(
+                    args.raw, args.n_test, args.n_val, normalize=normalize
+                )
+            r = evaluate(model, datasets[normalize]["test"])
             vm = history[name][seed]["val_mse"]
             rows.append({"model": name, "seed": seed, **r,
                          "best_epoch": vm.index(min(vm)) + 1, "val_mse": min(vm),
                          "params": sum(p.numel() for p in model.parameters())})
-    summarize(rows, history, base, base_val, out, len(seeds))
+    data = next(iter(datasets.values()))
+    summarize(rows, history, baseline(data["test"]), baseline(data["val"]), out, len(seeds))
 
 
 if __name__ == "__main__":

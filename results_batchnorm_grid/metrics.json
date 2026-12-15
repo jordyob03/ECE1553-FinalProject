@@ -1,0 +1,34 @@
+{
+  "no_denoising": {
+    "mse": 0.00012586181915988094,
+    "cc": 0.7390148061933414
+  },
+  "eeg_cnn": {
+    "mse": 2.096705865660435e-05,
+    "cc": 0.721597993514647,
+    "params": 15073,
+    "best_epoch": 5,
+    "best_val_mse": 1.3274208065433247e-05
+  },
+  "eeg_imu_cnn": {
+    "mse": 0.00031752024852460883,
+    "cc": 0.06691007188146948,
+    "kernel_size": 5,
+    "stride": 1,
+    "dilation": 2,
+    "params": 11809,
+    "best_epoch": 5,
+    "best_val_mse": 8.550505090045603e-05
+  },
+  "motion_adaptive": {
+    "mse": 2.770504288869854e-05,
+    "cc": 0.6144156501492521,
+    "kernel_size": 7,
+    "stride": 2,
+    "dilation": 1,
+    "params": 38146,
+    "best_epoch": 5,
+    "best_val_mse": 1.7651266938536174e-05,
+    "eeg_coefficient": 1.032413125038147
+  }
+}

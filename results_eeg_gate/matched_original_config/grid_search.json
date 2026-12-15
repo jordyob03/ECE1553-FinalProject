@@ -1,0 +1,13 @@
+{
+  "motion_adaptive": [
+    {
+      "kernel_size": 7,
+      "stride": 2,
+      "dilation": 1,
+      "eeg_gate": true,
+      "best_epoch": 5,
+      "val_mse": 5.106027490294997e-05,
+      "val_cc": 0.47596579809824024
+    }
+  ]
+}

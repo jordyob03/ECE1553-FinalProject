@@ -14,6 +14,8 @@ Outputs (in results/):
   metrics_comparison.png    test metrics, mean with std error bars
 """
 import argparse
+from copy import deepcopy
+from itertools import product
 import json
 from pathlib import Path
 
@@ -59,7 +61,7 @@ def plot_metrics(df, out):
               color=["gray"] + [f"C{i}" for i in range(len(df) - 1)])
         a.set_title(t); a.tick_params(axis="x", rotation=20); a.grid(alpha=0.3, axis="y")
         for i, v in enumerate(mean):
-            a.text(i, v, f"{v:.4f}" if col == "mse" else f"{v:.3f}", ha="center", va="bottom")
+            a.text(i, v, f"{v:.3g}", ha="center", va="bottom")
     fig.tight_layout(); fig.savefig(out, dpi=150); plt.close(fig)
 
 
@@ -74,7 +76,7 @@ def summarize(rows, history, base, base_val, out, n_seeds):
         val_mse_mean=("val_mse", "mean"), best_epoch_mean=("best_epoch", "mean"),
         params=("params", "first"))
     agg.loc["no_denoising"] = [base["mse"], 0.0, base["cc"], 0.0, np.nan, np.nan, np.nan]
-    agg = agg.loc[["no_denoising", *MODELS]]
+    agg = agg.loc[["no_denoising", *history]]
     agg.to_csv(out / "metrics.csv")
     (out / "metrics.json").write_text(agg.to_json(orient="index", indent=2))
     (out / "history.json").write_text(json.dumps(history, indent=2))
@@ -88,61 +90,115 @@ def summarize(rows, history, base, base_val, out, n_seeds):
 
 
 
+def fit(cls, config, data, device, epochs, lr, seed, label):
+    torch.manual_seed(seed)
+    model = cls(**config).to(device)
+    opt = torch.optim.Adam(model.parameters(), lr=lr)
+    loader = DataLoader(data["train"], batch_size=64, shuffle=True,
+                        generator=torch.Generator().manual_seed(seed))
+    history = {"train_loss": [], "val_mse": [], "val_cc": []}
+    best_mse, best_epoch, best_state = float("inf"), None, None
+    for epoch in range(1, epochs + 1):
+        model.train()
+        total = torch.zeros((), device=device)
+        for x, m, y in loader:
+            x, m, y = x.to(device), m.to(device), y.to(device)
+            opt.zero_grad()
+            loss = torch.nn.functional.mse_loss(model(x, m), y)
+            loss.backward()
+            opt.step()
+            total += loss.detach() * len(x)
+        train_loss = total.item() / len(data["train"])
+        val = evaluate(model, data["val"], device)
+        history["train_loss"].append(train_loss)
+        history["val_mse"].append(val["mse"])
+        history["val_cc"].append(val["cc"])
+        if val["mse"] < best_mse:
+            best_mse, best_epoch = val["mse"], epoch
+            best_state = deepcopy(model.state_dict())
+        print(f"{label} epoch {epoch}/{epochs} train={train_loss:.6g} "
+              f"val_mse={val['mse']:.6g} val_cc={val['cc']:.4f}", flush=True)
+    if best_state is None:
+        raise RuntimeError(f"No finite validation MSE for {label}")
+    model.load_state_dict(best_state)
+    return model, history, best_mse, best_epoch
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default=DEFAULT_RAW_DIR, type=Path)
     ap.add_argument("--epochs", type=int, default=30)
-    ap.add_argument("--seeds", type=int, default=5, help="number of seeds (0..N-1)")
+    ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--out", default="results")
-    ap.add_argument("--n_val", type=int, default=3, help="validation trials")
-    ap.add_argument("--n_test", type=int, default=5, help="held-out test trials")
+    ap.add_argument("--kernel-sizes", nargs="+", type=int, default=[5, 7])
+    ap.add_argument("--strides", nargs="+", type=int, default=[1, 2])
+    ap.add_argument("--dilations", nargs="+", type=int, default=[1, 2])
+    ap.add_argument("--n_val", "--val-trials", dest="val_trials", type=int, default=3)
+    ap.add_argument("--n_test", type=int, default=5)
+    ap.add_argument("--model", choices=MODELS, help="Train only the selected model")
+    ap.add_argument("--eeg-gate", action="store_true",
+                    help="Enable the optional EEG feature gate in MotionAdaptiveCNN")
     args = ap.parse_args()
+    if args.eeg_gate and args.model not in (None, "motion_adaptive"):
+        ap.error("--eeg-gate requires training motion_adaptive")
+    if any(k < 1 or k % 2 == 0 for k in args.kernel_sizes):
+        ap.error("--kernel-sizes must contain positive odd integers")
+    if min(*args.strides, *args.dilations, args.epochs, args.val_trials, args.n_test, args.seeds) < 1:
+        ap.error("strides, dilations, epochs, trial counts and seeds must be positive")
 
     dev = "cuda" if torch.cuda.is_available() else "cpu"
-    out = Path(args.out); out.mkdir(exist_ok=True)
-    data = build_datasets(args.raw, args.n_test, args.n_val)
-    print(f"windows: train {len(data['train'])}, val {len(data['val'])}, "
-          f"test {len(data['test'])}")
-    base_val, base = baseline(data["val"]), baseline(data["test"])
-
-    rows, history = [], {name: {} for name in MODELS}
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    data = build_datasets(args.raw, args.n_test, args.val_trials)
+    print(", ".join(f"{split} windows: {len(ds)}" for split, ds in data.items()))
+    base_val, base_test = baseline(data["val"]), baseline(data["test"])
+    grid = [
+        dict(kernel_size=k, stride=s, dilation=d)
+        for k, s, d in product(args.kernel_sizes, args.strides, args.dilations)
+    ]
+    models = {name: cls for name, cls in MODELS.items() if args.model in (None, name)}
+    rows = []
+    history = {name: {} for name in models}
+    scores = {name: [] for name in models}
     for seed in range(args.seeds):
-        for name, cls in MODELS.items():
-            torch.manual_seed(seed)
-            model = cls().to(dev)
-            opt = torch.optim.Adam(model.parameters(), lr=args.lr)
-            loader = DataLoader(data["train"], batch_size=64, shuffle=True)
-            h = history[name][seed] = {"train_loss": [], "val_mse": [], "val_cc": []}
-            ckpt = out / f"{name}_seed{seed}_best.pt"
-            best = float("inf")
-            for ep in range(args.epochs):
-                model.train()
-                total = n = 0
-                for x, m, y in loader:
-                    x, m, y = x.to(dev), m.to(dev), y.to(dev)
-                    loss = torch.nn.functional.mse_loss(model(x, m), y)
-                    opt.zero_grad(); loss.backward(); opt.step()
-                    total += loss.item() * len(x); n += len(x)
-                v = evaluate(model, data["val"], dev)
-                h["train_loss"].append(total / n)
-                h["val_mse"].append(v["mse"]); h["val_cc"].append(v["cc"])
-                if v["mse"] < best:  # keep the lowest-validation-MSE epoch
-                    best, best_ep = v["mse"], ep + 1
-                    torch.save(model.state_dict(), ckpt)
-                print(f"seed {seed} {name} epoch {ep + 1}/{args.epochs} "
-                      f"train={total / n:.4f} val_mse={v['mse']:.4f} "
-                      f"val_cc={v['cc']:.4f}", flush=True)
-            # test trials are scored once, with the best-validation checkpoint
-            model.load_state_dict(torch.load(ckpt))
-            r = evaluate(model, data["test"], dev)
-            rows.append({"model": name, "seed": seed, **r, "best_epoch": best_ep,
-                         "val_mse": best,
-                         "params": sum(p.numel() for p in model.parameters())})
-            print(f"==> seed {seed} {name}: test mse={r['mse']:.4f} cc={r['cc']:.4f} "
-                  f"(best epoch {best_ep})", flush=True)
+        for name, cls in models.items():
+            candidates = grid if name != "eeg_cnn" else [{}]
+            if name == "motion_adaptive" and args.eeg_gate:
+                candidates = [{**config, "eeg_gate": True} for config in candidates]
+            best_mse = float("inf")
+            for config in candidates:
+                model, curve, mse, epoch = fit(
+                    cls, config, data, dev, args.epochs, args.lr,
+                    seed, f"seed {seed} {name} {config}",
+                )
+                scores[name].append({"seed": seed, **config, "best_epoch": epoch,
+                                     "val_mse": mse, "val_cc": curve["val_cc"][epoch - 1]})
+                if mse < best_mse:
+                    best_mse, best_epoch = mse, epoch
+                    best_model, best_config, history[name][seed] = model, config, curve
+            checkpoint = {"model_kwargs": {**best_config, "batch_norm": True},
+                          "normalize": False, "state_dict": best_model.state_dict()}
+            torch.save(checkpoint, out / f"{name}_seed{seed}_best.pt")
+            result = evaluate(best_model, data["test"], dev)
+            row = {"model": name, "seed": seed, **result, **best_config,
+                   "params": sum(p.numel() for p in best_model.parameters()),
+                   "best_epoch": best_epoch, "val_mse": best_mse}
+            if name == "motion_adaptive":
+                row["eeg_coefficient"] = best_model.eeg_coefficient.item()
+            rows.append(row)
+            for epoch, (loss, mse, cc) in enumerate(zip(
+                history[name][seed]["train_loss"], history[name][seed]["val_mse"],
+                history[name][seed]["val_cc"]
+            ), start=1):
+                print(f"seed {seed} {name} epoch {epoch}/{args.epochs} "
+                      f"train={loss:.9g} val_mse={mse:.9g} val_cc={cc:.9g}")
+            print(f"==> seed {seed} {name}: test mse={result['mse']:.6g} "
+                  f"cc={result['cc']:.4f}", flush=True)
 
-    summarize(rows, history, base, base_val, out, args.seeds)
+    (out / "grid_search.json").write_text(json.dumps(scores, indent=2))
+    summarize(rows, history, base_test, base_val, out, args.seeds)
+
 
 if __name__ == "__main__":
     main()

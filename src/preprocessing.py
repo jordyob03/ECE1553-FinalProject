@@ -17,8 +17,8 @@ TRIM = 5  # seconds trimmed from each end of a trial
 SIGNAL_CHANNELS = [0, 1, 3, 4, 5, 6, 7, 8]  # two EEG channels and six accelerometer axes
 
 
-def load_trial(path):
-    """Return (noisy[T], clean[T], imu[6, T]) at FS Hz, normalised."""
+def load_trial(path, normalize=False):
+    """Return (noisy[T], clean[T], imu[6, T]) at FS Hz."""
     record = wfdb.rdrecord(str(Path(path).with_suffix("")), channels=SIGNAL_CHANNELS)
     if record.fs != RECORD_FS:
         raise ValueError(f"{path}: expected a synchronized {RECORD_FS} Hz record, got {record.fs} Hz")
@@ -27,11 +27,10 @@ def load_trial(path):
 
     b, a = butter(2, 0.5 / (FS / 2), "high")  # drop DC / drift
     eeg = filtfilt(b, a, eeg, axis=1)
-    acc = acc - acc.mean(axis=1, keepdims=True)
-
-    scale = eeg[0].std() + 1e-8  # normalise by the clean channel
-    eeg = eeg / scale
-    acc = acc / (acc.std(axis=1, keepdims=True) + 1e-8)
+    if normalize:
+        eeg = eeg / (eeg[0].std() + 1e-8)
+        acc = acc - acc.mean(axis=1, keepdims=True)
+        acc = acc / (acc.std(axis=1, keepdims=True) + 1e-8)
     e = TRIM * FS  # cut filter start-up / end transients
     sl = slice(e, eeg.shape[1] - e)
     return (eeg[1, sl].astype(np.float32), eeg[0, sl].astype(np.float32),

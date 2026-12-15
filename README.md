@@ -41,8 +41,10 @@ The loader uses EEG2 as the noisy input and EEG1 as the reference.
 ### Preprocessing
 
 EEG and accelerometer signals are jointly downsampled to 256 Hz.
-EEG is high-passed at 0.5 Hz and normalised by the reference channel's std.
-Each accelerometer axis is standardised per trial.
+EEG is high-passed at 0.5 Hz. Training uses EEG and accelerometer readings
+without per-trial input normalization. All three models use BatchNorm after
+their hidden feature convolutions. The Motion-Adaptive CNN learns a scalar
+EEG feature coefficient, initialized to 1, alongside its IMU gate.
 5 s are trimmed from each end of a trial (filter transients). Trials are cut
 into 1 s windows with a 0.25 s hop. Trials are split into train (1-15),
 validation (16-18) and test (19-23). The split is by whole trial, so no window
@@ -93,7 +95,7 @@ python -m ipykernel install --user \
 From the project root, with the environment active:
 
 ```bash
-python -m src.train                   # 30 epochs x 5 seeds, all three models
+python -m src.train                   # 30 epochs x 5 seeds, grid search for B and C
 python -m src.plot_denoised           # plot held-out trials + denoised output (seed 0)
 ```
 
@@ -114,24 +116,34 @@ python -m src.train --epochs 30 --seeds 5 --out results_multiseed 2>&1 | tee tra
 python -m src.aggregate --log train_full.log --out results_multiseed
 ```
 
+For a single-seed Model C run with the optional EEG gate:
+
+```bash
+python -m src.train --model motion_adaptive --eeg-gate --seeds 1 --epochs 5 --out results_eeg_gate
+```
+
+The EEG gate applies a Conv1D and sigmoid to produce a weight per channel
+and time step, in addition to the learned EEG scalar.
+
 Outputs in `results/`:
 
 | File | Contents |
 |---|---|
 | `<model>_seed<S>_best.pt` | weights of the lowest-validation-MSE epoch for each model and seed |
 | `metrics.csv` / `metrics.json` | test MSE and correlation (mean and std over seeds), parameter count, mean best epoch |
-| `metrics_per_seed.csv` | one row per model and seed |
+| `metrics_per_seed.csv` | selected hyperparameters and test metrics per model and seed |
+| `grid_search.json` | validation metrics per configuration and seed |
 | `history.json` | per-epoch train loss and validation metrics |
 | `training_curves.png` | train loss, validation MSE and validation correlation per epoch (mean ± std over seeds) |
 | `metrics_comparison.png` | bar charts of test metrics with std error bars |
 | `denoised/eeg_N.png` | each held-out trial: contaminated input vs. each model's output vs. clean reference |
 
 Metrics are MSE and correlation against the clean channel (`eeg_1`), computed
-on normalised signals.
+on EEG in the WFDB records' physical units.
 
 ## Results
 
-Test-set metrics, mean ± std over 3 seeds, 30 epochs per run (from
+Historical results with per-trial input normalization. Test-set metrics, mean ± std over 3 seeds, 30 epochs per run (from
 `results_multiseed/`). Each model's checkpoint was chosen on the validation
 trials; the test trials were scored once.
 

@@ -2,7 +2,7 @@
 
     python -m src.plot_denoised [--results results] [--seed 0] [--n_test 5]
 
-Needs results/<model>_seed<S>_best.pt from `python -m src.train`.
+Needs results/<model>_seed<S>_best.pt or results/<model>_best.pt from `python -m src.train`.
 Writes results/denoised/eeg_N.png (one per held-out trial).
 """
 import argparse
@@ -26,26 +26,59 @@ def denoise(model, noisy, imu, size=FS):
     return out.reshape(-1)
 
 
+def load_checkpoint(path, name):
+    cls = MODELS[name]
+    checkpoint = torch.load(path, map_location="cpu")
+    if "state_dict" in checkpoint:
+        model = cls(**checkpoint["model_kwargs"])
+        state = checkpoint["state_dict"]
+        normalize = checkpoint["normalize"]
+    else:
+        model = cls(batch_norm=False)
+        state = checkpoint
+        if name == "motion_adaptive":
+            state.setdefault("eeg_coefficient", model.eeg_coefficient.detach())
+        normalize = True
+    model.load_state_dict(state)
+    return model.eval(), normalize
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default=DEFAULT_RAW_DIR, type=Path)
     ap.add_argument("--results", default="results")
-    ap.add_argument("--seed", type=int, default=0, help="which seed's checkpoints to plot")
+    ap.add_argument("--seed", type=int, default=0, help="which seed?s checkpoints to plot")
     ap.add_argument("--n_test", type=int, default=5)
     ap.add_argument("--zoom", type=float, default=10.0, help="zoom length (s)")
     args = ap.parse_args()
 
     res = Path(args.results); out_dir = res / "denoised"; out_dir.mkdir(exist_ok=True)
     models = {}
-    for name, cls in MODELS.items():
-        m = cls(); m.load_state_dict(torch.load(res / f"{name}_seed{args.seed}_best.pt")); m.eval()
-        models[name] = m
+    for name in MODELS:
+        checkpoint_path = res / f"{name}_seed{args.seed}_best.pt"
+        if args.seed == 0 and not checkpoint_path.is_file():
+            checkpoint_path = res / f"{name}_best.pt"
+        if not checkpoint_path.is_file():
+            continue
+        models[name] = load_checkpoint(checkpoint_path, name)
+    if not models:
+        ap.error(f"No model checkpoints found in {res}")
 
     for f in trial_files(args.raw)[-args.n_test:]:
-        noisy, clean, imu = load_trial(f)
+        inputs = {normalize: load_trial(f, normalize=normalize)
+                  for normalize in {normalize for _, normalize in models.values()}}
+        display_normalized = all(normalize for _, normalize in models.values())
+        noisy, clean, _ = inputs[display_normalized]
         n = len(noisy) // FS * FS
-        noisy, clean, imu = noisy[:n], clean[:n], imu[:, :n]
-        preds = {k: denoise(m, noisy, imu) for k, m in models.items()}
+        noisy, clean = noisy[:n], clean[:n]
+        preds = {}
+        for name, (model, normalize) in models.items():
+            model_noisy, model_clean, imu = inputs[normalize]
+            pred = denoise(model, model_noisy[:n], imu[:, :n])
+            if normalize != display_normalized:
+                scale = np.linalg.norm(clean) / np.linalg.norm(model_clean[:n])
+                pred = pred * scale
+            preds[name] = pred
         t = np.arange(n) / FS + TRIM  # load_trial already trimmed TRIM s per end
 
         # zoom on the window where the contaminated channel differs most from clean
