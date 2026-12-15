@@ -106,6 +106,14 @@ trials are scored once, using that checkpoint, after training finishes.
 Every model is trained once per seed, and the tables report mean ± std over
 seeds. `python -m src.plot_denoised --seed N` plots the checkpoints of seed N.
 
+If a long run is interrupted, rebuild the summary for the seeds that finished
+(from the saved log and checkpoints):
+
+```bash
+python -m src.train --epochs 30 --seeds 5 --out results_multiseed 2>&1 | tee train_full.log
+python -m src.aggregate --log train_full.log --out results_multiseed
+```
+
 Outputs in `results/`:
 
 | File | Contents |
@@ -121,23 +129,31 @@ Outputs in `results/`:
 Metrics are MSE and correlation against the clean channel (`eeg_1`), computed
 on normalised signals.
 
-## Preliminary results (5 epochs)
+## Results
 
-These results were generated with the original CSV pipeline and no validation
-split (best epoch picked on the test trials). Re-run `python -m src.train` to
-regenerate them.
+Test-set metrics, mean ± std over 3 seeds, 30 epochs per run (from
+`results_multiseed/`). Each model's checkpoint was chosen on the validation
+trials; the test trials were scored once.
 
-| Model | MSE | Correlation |
-|---|---|---|
-| No denoising | 0.0187 | 0.744 |
-| EEG-only CNN | 0.0031 | 0.758 |
-| EEG + IMU CNN | 0.0058 | 0.713 |
-| Motion-Adaptive CNN | 0.0052 | 0.741 |
+| Model | MSE | Correlation | Mean best epoch |
+|---|---|---|---|
+| No denoising | 0.0172 | 0.739 | – |
+| EEG-only CNN | 0.0023 ± 0.0001 | 0.762 ± 0.002 | 25.7 |
+| EEG + IMU CNN | 0.0029 ± 0.0001 | 0.736 ± 0.010 | 20.0 |
+| Motion-Adaptive CNN | 0.0025 ± 0.0001 | 0.750 ± 0.000 | 17.3 |
 
-All models cut MSE substantially, but adding IMU data has not yet helped.
-These are short, single-seed runs.
+- All three models cut MSE by about 6-7x relative to the contaminated input.
+- The ranking (EEG-only best, then Motion-Adaptive, then EEG + IMU) is the same
+  on every seed, and the seed-to-seed spread is smaller than the gaps between
+  models.
+- Adding the accelerometer data has **not** improved denoising in this setup.
+  Gating the IMU features (Motion-Adaptive) works better than plain
+  concatenation, but neither beats EEG-only.
+- Correlation barely moves from the no-denoising value (0.74), so most of the
+  MSE gain comes from removing large motion bursts rather than improving
+  waveform shape.
 
 ## Limitations
 
-- Only 3 validation and 5 test trials, so differences between models are noisy.
+- Only 3 seeds, 3 validation and 5 test trials, so differences between models are noisy.
 - Metrics average over all windows, most of which contain no artifact.
