@@ -1,11 +1,22 @@
 import torch.nn as nn
 
+from .residual_unet import ArtifactDecoder, PyramidEncoder
+
 
 class EEGCNN(nn.Module):
-    """Model 1: EEG-only CNN. Ignores the IMU input."""
+    """Model A: EEG-only CNN or residual U-Net."""
 
-    def __init__(self, ch=32, batch_norm=True):
+    def __init__(self, ch=32, batch_norm=True, unet=False):
         super().__init__()
+        self.unet = unet
+        if unet:
+            def conv(inputs, outputs, stride=1):
+                return nn.Conv1d(inputs, outputs, 7, stride=stride, padding=3)
+
+            widths = (ch // 2, ch, 2 * ch)
+            self.encoder = PyramidEncoder(1, widths, conv, batch_norm)
+            self.decoder = ArtifactDecoder(widths, conv, batch_norm)
+            return
 
         def norm():
             return [nn.BatchNorm1d(ch)] if batch_norm else []
@@ -18,4 +29,6 @@ class EEGCNN(nn.Module):
         )
 
     def forward(self, eeg, imu=None):
+        if self.unet:
+            return eeg - self.decoder(self.encoder(eeg))
         return self.net(eeg)

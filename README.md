@@ -16,10 +16,10 @@ efficiency for potential wearable applications.
 
 Three architectures are compared (all in `src/models/`):
 
-1. EEG-only CNN: denoises the EEG alone
-2. EEG + IMU CNN: accelerometer channels concatenated with the EEG as input
-3. Motion-Adaptive CNN: separate EEG / IMU encoders, with a learned gate
-   controlling how much motion information is fused in
+1. Model A (EEG-only CNN): denoises the EEG alone.
+2. Model B (early-fusion U-Net): concatenates acceleration channels with EEG at the input.
+3. Model C (motion-adaptive U-Net): separately encodes EEG and acceleration,
+   then gates and fuses the features at each scale.
 
 ## Dataset
 
@@ -103,9 +103,31 @@ Options for `src.train`: `--epochs` (default 30), `--seeds` (default 5), `--lr`,
 `--raw`, `--out`, `--n_val`
 (validation trials, default 3), `--n_test` (test trials, default 5).
 
+Training defaults to residual U-Nets for Models B and C. Model B concatenates
+EEG with six synchronized accelerometer channels before encoding. Model C
+encodes EEG and acceleration separately, applies a learned EEG scalar and
+sigmoid motion gate, then fuses features at each skip scale. Both decoders
+predict an artifact to subtract from the input EEG. Model A remains the EEG-only CNN.
+Use `--architecture cnn` to train the original B and C.
+
+U-Net search varies `--kernel-sizes` and `--dilations` and uses fixed stride-2
+downsampling between levels. This command reproduces the matched three-seed
+comparison, with residual U-Nets for A, B, and C:
+
+```bash
+python -m src.train --architecture unet --eeg-unet --kernel-sizes 7 --dilations 1 --epochs 5 --seeds 3 --out results_unet_multiseed
+```
+
+Use `--eeg-unet` to evaluate Model A with the same residual U-Net encoder and
+decoder as Model B, using EEG as its only input:
+
+```bash
+python -m src.train --model eeg_cnn --eeg-unet --epochs 5 --seeds 3 --out results_eeg_only_unet
+```
+
 The best epoch of each model is chosen on the validation trials. The test
 trials are scored once, using that checkpoint, after training finishes.
-Every model is trained once per seed, and the tables report mean ± std over
+Each candidate configuration is trained once per seed, and the tables report mean ± std over
 seeds. `python -m src.plot_denoised --seed N` plots the checkpoints of seed N.
 
 If a long run is interrupted, rebuild the summary for the seeds that finished
@@ -119,7 +141,7 @@ python -m src.aggregate --log train_full.log --out results_multiseed
 For a single-seed Model C run with the optional EEG gate:
 
 ```bash
-python -m src.train --model motion_adaptive --eeg-gate --seeds 1 --epochs 5 --out results_eeg_gate
+python -m src.train --model motion_adaptive --architecture cnn --eeg-gate --seeds 1 --epochs 5 --out results_eeg_gate
 ```
 
 The EEG gate applies a Conv1D and sigmoid to produce a weight per channel

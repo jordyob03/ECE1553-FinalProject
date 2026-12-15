@@ -132,16 +132,26 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--out", default="results")
     ap.add_argument("--kernel-sizes", nargs="+", type=int, default=[5, 7])
-    ap.add_argument("--strides", nargs="+", type=int, default=[1, 2])
+    ap.add_argument("--strides", nargs="+", type=int)
     ap.add_argument("--dilations", nargs="+", type=int, default=[1, 2])
     ap.add_argument("--n_val", "--val-trials", dest="val_trials", type=int, default=3)
     ap.add_argument("--n_test", type=int, default=5)
     ap.add_argument("--model", choices=MODELS, help="Train only the selected model")
+    ap.add_argument("--architecture", choices=("unet", "cnn"), default="unet",
+                    help="Architecture for Models B and C (default: residual U-Net)")
+    ap.add_argument("--eeg-unet", action="store_true",
+                    help="Use an EEG-only residual U-Net for Model A")
     ap.add_argument("--eeg-gate", action="store_true",
                     help="Enable the optional EEG feature gate in MotionAdaptiveCNN")
     args = ap.parse_args()
+    if args.strides is None:
+        args.strides = [1] if args.architecture == "unet" else [1, 2]
+    if args.architecture == "unet" and args.model != "eeg_cnn" and any(s != 1 for s in args.strides):
+        ap.error("U-Net uses fixed stride-2 downsampling between levels; use --strides 1")
     if args.eeg_gate and args.model not in (None, "motion_adaptive"):
         ap.error("--eeg-gate requires training motion_adaptive")
+    if args.eeg_unet and args.model not in (None, "eeg_cnn"):
+        ap.error("--eeg-unet requires training eeg_cnn")
     if any(k < 1 or k % 2 == 0 for k in args.kernel_sizes):
         ap.error("--kernel-sizes must contain positive odd integers")
     if min(*args.strides, *args.dilations, args.epochs, args.val_trials, args.n_test, args.seeds) < 1:
@@ -164,6 +174,10 @@ def main():
     for seed in range(args.seeds):
         for name, cls in models.items():
             candidates = grid if name != "eeg_cnn" else [{}]
+            if name == "eeg_cnn" and args.eeg_unet:
+                candidates = [{"unet": True}]
+            if name != "eeg_cnn" and args.architecture == "unet":
+                candidates = [{**config, "unet": True} for config in candidates]
             if name == "motion_adaptive" and args.eeg_gate:
                 candidates = [{**config, "eeg_gate": True} for config in candidates]
             best_mse = float("inf")
