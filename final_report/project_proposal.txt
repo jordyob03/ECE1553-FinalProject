@@ -1,0 +1,52 @@
+Project: Motion-Adaptive EEG Denoising Using Deep Learning
+1. Background
+EEG is a technology that measures electrical activity in the brain through sensors placed on the head.
+However, when a person moves, the EEG recordings can become noisy, making it difficult to accurately measure brain activity.
+Our goal is to use deep learning to remove this noise by combining EEG signals with movement information from an accelerometer (IMU).
+2. Dataset
+We can use an existing open-source dataset from PhysioNet that contains:
+* Noisy EEG recordings
+* Movement information from accelerometers (IMU)
+* Reference EEG signals with relatively less motion interference
+This means we don't need to collect data or use any physical hardware.
+Dataset: https://physionet.org/content/motion-artifact/1.0.0/
+3. Proposed Models
+We would train and compare three models:
+* Model A — EEG-only CNN: Uses only EEG signals to remove noise.
+* Model B — EEG + IMU CNN: Uses both EEG and movement information to remove noise.
+* Model C — Motion-Adaptive CNN: Adds a small neural network that automatically learns how much importance to give movement information when removing noise.
+For example, when someone is barely moving, Model C might learn to rely mostly on EEG data. When someone moves more intensely, it might learn to use more information from the IMU.
+The important part is that the model learns these weights automatically rather than us manually defining them.
+4. How Is Our Project Different from Previous Research?
+Previous studies have already explored EEG denoising using deep learning and accelerometer data.
+Our project would focus on two aspects:
+A. Lightweight Model
+* Instead of using a large, complicated neural network, we would develop a relatively small 1D CNN.
+* We want to investigate whether a smaller model can still achieve good denoising performance.
+* This is useful for wearable devices, which have limited computing power.
+B. Motion-Adaptive Learning
+* Instead of simply combining EEG and IMU data, we would add a mechanism that learns how much to rely on the movement information.
+* We want to investigate whether this improves denoising, especially under different movement conditions.
+Adaptive weighting itself isn't a completely new technique, but we can investigate whether this particular lightweight design provides an advantage for EEG denoising.
+5. Experiments
+We could conduct three main experiments:
+1. Model Comparison: Compare the denoising performance of Models A, B, and C.
+2. Movement Intensity: Test how stable the models perform under low, medium, and high movement conditions.
+3. Signal Synchronization: Introduce small time delays between EEG and IMU signals (e.g., 100 ms or 200 ms) to investigate how synchronization affects denoising performance.
+We can evaluate performance by comparing the reconstructed EEG signals with the reference EEG, using metrics such as RMSE and correlation.
+6. Work Distribution
+Since there are three of us, we could roughly divide the work into:
+* Person 1: Dataset preparation, signal preprocessing, and EEG/IMU synchronization.
+* Person 2: CNN model implementation and training.
+* Person 3: Motion-adaptive mechanism, experiments, and performance evaluation.
+We would still work together on the overall model design, report, and presentation.
+7. Feasibility
+I think this is manageable because:
+* We can use an existing public dataset.
+* We only need relatively small CNN models.
+* The motion-adaptive component is a small extension rather than an entirely new architecture.
+* Most of the work involves Python, PyTorch, signal preprocessing, and evaluating different models.
+One possible challenge is that the dataset is relatively small, so we'll need to be careful about overfitting and how we split the training and testing data.
+Main Research Question:
+Can a lightweight, motion-adaptive CNN improve EEG denoising by learning how much to rely on movement information, particularly under different movement conditions?
+
