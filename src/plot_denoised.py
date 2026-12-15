@@ -1,8 +1,8 @@
 """Plot held-out trials and the saved models' denoised output.
 
-    python -m src.plot_denoised [--results results] [--n_test 5]
+    python -m src.plot_denoised [--results results] [--seed 0] [--n_test 5]
 
-Needs results/<model>_best.pt from `python -m src.train`.
+Needs results/<model>_seed<S>_best.pt from `python -m src.train`.
 Writes results/denoised/eeg_N.png (one per held-out trial).
 """
 import argparse
@@ -30,6 +30,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default=DEFAULT_RAW_DIR, type=Path)
     ap.add_argument("--results", default="results")
+    ap.add_argument("--seed", type=int, default=0, help="which seed's checkpoints to plot")
     ap.add_argument("--n_test", type=int, default=5)
     ap.add_argument("--zoom", type=float, default=10.0, help="zoom length (s)")
     args = ap.parse_args()
@@ -37,7 +38,7 @@ def main():
     res = Path(args.results); out_dir = res / "denoised"; out_dir.mkdir(exist_ok=True)
     models = {}
     for name, cls in MODELS.items():
-        m = cls(); m.load_state_dict(torch.load(res / f"{name}_best.pt")); m.eval()
+        m = cls(); m.load_state_dict(torch.load(res / f"{name}_seed{args.seed}_best.pt")); m.eval()
         models[name] = m
 
     for f in trial_files(args.raw)[-args.n_test:]:
