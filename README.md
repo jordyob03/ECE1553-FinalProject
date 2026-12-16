@@ -12,14 +12,42 @@ movement information and adaptive feature fusion can
 improve EEG denoising while maintaining computational
 efficiency for potential wearable applications.
 
+
 ## Models
 
-Three architectures are compared (all in `src/models/`):
+This project primarily investigates three lightweight 1D CNN architectures
+for EEG motion artifact denoising (implemented in `src/models/`):
 
-1. Model A (EEG-only CNN): denoises the EEG alone.
-2. Model B (early-fusion U-Net): concatenates acceleration channels with EEG at the input.
-3. Model C (motion-adaptive U-Net): separately encodes EEG and acceleration,
-   then gates and fuses the features at each scale.
+1. **Model A — EEG-only CNN:** Uses contaminated EEG alone to predict
+   the denoised EEG signal. This serves as the baseline for evaluating
+   whether additional movement information is useful.
+
+2. **Model B — EEG + IMU CNN (Early Fusion):** Concatenates the contaminated
+   EEG with six accelerometer channels at the input and uses a CNN to
+   reconstruct the denoised EEG.
+
+3. **Model C — Motion-Adaptive CNN:** Uses separate EEG and accelerometer
+   encoders. A learned sigmoid gate controls the contribution of
+   accelerometer features before fusion with EEG features. A learned
+   scalar coefficient also weights the EEG features.
+
+All three lightweight CNNs directly predict the denoised EEG waveform.
+They use BatchNorm in their hidden convolutional layers by default.
+
+### Additional experiment: Residual U-Net architectures
+
+We also evaluate residual U-Net versions of the three models to investigate
+whether more complex architectures improve denoising performance.
+
+The U-Net models use encoder-decoder structures with skip connections.
+Unlike the lightweight CNNs, they predict the artifact component, which
+is subtracted from the contaminated EEG to produce the denoised signal.
+
+We compare EEG-only, early-fusion EEG+IMU, and motion-adaptive residual
+U-Nets using matched encoder-decoder configurations. These experiments
+serve as supporting comparisons; the primary focus remains the
+lightweight CNN models for potential wearable applications.
+
 
 ## Dataset
 
