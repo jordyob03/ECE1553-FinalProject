@@ -50,6 +50,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0, help="which seed?s checkpoints to plot")
     ap.add_argument("--n_test", type=int, default=5)
     ap.add_argument("--zoom", type=float, default=10.0, help="zoom length (s)")
+    ap.add_argument("--ylim", type=float, default=None,
+                    help="symmetric y-limit for every panel (default: largest |input| or "
+                         "|clean| value over all plotted trials)")
     args = ap.parse_args()
 
     res = Path(args.results); out_dir = res / "denoised"; out_dir.mkdir(exist_ok=True)
@@ -64,10 +67,20 @@ def main():
     if not models:
         ap.error(f"No model checkpoints found in {res}")
 
-    for f in trial_files(args.raw)[-args.n_test:]:
+    files = trial_files(args.raw)[-args.n_test:]
+    display_normalized = all(normalize for _, normalize in models.values())
+    ylim = args.ylim
+    if ylim is None:  # one common scale for all panels of all trials
+        peaks = []
+        for f in files:
+            noisy, clean, _ = load_trial(f, normalize=display_normalized)
+            peaks.append(max(np.abs(noisy).max(), np.abs(clean).max()))
+        ylim = 1.05 * max(peaks)
+    print(f"y-limits: +/-{ylim:.3g} for all panels")
+
+    for f in files:
         inputs = {normalize: load_trial(f, normalize=normalize)
                   for normalize in {normalize for _, normalize in models.values()}}
-        display_normalized = all(normalize for _, normalize in models.values())
         noisy, clean, _ = inputs[display_normalized]
         n = len(noisy) // FS * FS
         noisy, clean = noisy[:n], clean[:n]
@@ -96,6 +109,7 @@ def main():
                 ax.plot(t[sl], clean[sl], c="k", lw=0.6, alpha=0.6, label="clean (eeg_1)")
                 ax.plot(t[sl], sig[sl], c="C3" if i == 0 else f"C{i - 1}", lw=0.6, label=title)
                 ax.grid(alpha=0.3)
+                ax.set_ylim(-ylim, ylim)
                 if j == 0: ax.set_title(title, loc="left")
                 if i == 0 and j == 1: ax.set_title(f"Zoom: {t[z0]:.0f}–{t[z0 + zl - 1]:.0f} s", loc="left")
                 if i == len(rows) - 1: ax.set_xlabel("Time (s)")

@@ -18,7 +18,11 @@ SIGNAL_CHANNELS = [0, 1, 3, 4, 5, 6, 7, 8]  # two EEG channels and six accelerom
 
 
 def load_trial(path, normalize=False):
-    """Return (noisy[T], clean[T], imu[6, T]) at FS Hz."""
+    """Return (noisy[T], clean[T], imu[6, T]) at FS Hz.
+
+    imu is always standardised per axis; EEG is divided by the clean
+    channel's std (over the trimmed trial) if normalize=True, else left raw.
+    """
     record = wfdb.rdrecord(str(Path(path).with_suffix("")), channels=SIGNAL_CHANNELS)
     if record.fs != RECORD_FS:
         raise ValueError(f"{path}: expected a synchronized {RECORD_FS} Hz record, got {record.fs} Hz")
@@ -27,12 +31,18 @@ def load_trial(path, normalize=False):
 
     b, a = butter(2, 0.5 / (FS / 2), "high")  # drop DC / drift
     eeg = filtfilt(b, a, eeg, axis=1)
-    if normalize:
-        eeg = eeg / (eeg[0].std() + 1e-8)
-        acc = acc - acc.mean(axis=1, keepdims=True)
-        acc = acc / (acc.std(axis=1, keepdims=True) + 1e-8)
+    # The accelerometer always gets per-trial mean removal + standardisation.
+    # Raw axes carry large, trial-specific DC offsets (gravity / orientation,
+    # |mean| up to ~10 vs. motion std ~0.1-1) that are ~1000x the EEG scale and
+    # differ between train and test trials, which breaks early fusion.
+    acc = acc - acc.mean(axis=1, keepdims=True)
+    acc = acc / (acc.std(axis=1, keepdims=True) + 1e-8)
     e = TRIM * FS  # cut filter start-up / end transients
     sl = slice(e, eeg.shape[1] - e)
+    if normalize:
+        # scale both EEG channels by the clean channel's std over the trimmed
+        # trial (pre-experiment transients would otherwise inflate the scale)
+        eeg = eeg / (eeg[0, sl].std() + 1e-8)
     return (eeg[1, sl].astype(np.float32), eeg[0, sl].astype(np.float32),
             acc[:, sl].astype(np.float32))
 

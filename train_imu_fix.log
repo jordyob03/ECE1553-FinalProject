@@ -1,0 +1,192 @@
+train windows: 30077, test windows: 10585, val windows: 6351
+seed 0 eeg_cnn {} epoch 1/30 train=0.00122779 val_mse=6.10795e-05 val_cc=0.4798
+seed 0 eeg_cnn {} epoch 2/30 train=7.18095e-05 val_mse=2.67664e-05 val_cc=0.6760
+seed 0 eeg_cnn {} epoch 3/30 train=4.5006e-05 val_mse=1.58045e-05 val_cc=0.7522
+seed 0 eeg_cnn {} epoch 4/30 train=3.18009e-05 val_mse=3.08988e-05 val_cc=0.7427
+seed 0 eeg_cnn {} epoch 5/30 train=2.75242e-05 val_mse=1.34821e-05 val_cc=0.8088
+seed 0 eeg_cnn {} epoch 6/30 train=2.96734e-05 val_mse=1.82011e-05 val_cc=0.7946
+seed 0 eeg_cnn {} epoch 7/30 train=3.60849e-05 val_mse=1.4986e-05 val_cc=0.8380
+seed 0 eeg_cnn {} epoch 8/30 train=2.37271e-05 val_mse=1.47692e-05 val_cc=0.8266
+seed 0 eeg_cnn {} epoch 9/30 train=2.32784e-05 val_mse=1.21061e-05 val_cc=0.8440
+seed 0 eeg_cnn {} epoch 10/30 train=3.10307e-05 val_mse=4.8842e-05 val_cc=0.7876
+seed 0 eeg_cnn {} epoch 11/30 train=3.1926e-05 val_mse=2.02367e-05 val_cc=0.8355
+seed 0 eeg_cnn {} epoch 12/30 train=1.82292e-05 val_mse=1.12621e-05 val_cc=0.8524
+seed 0 eeg_cnn {} epoch 13/30 train=1.83846e-05 val_mse=1.70463e-05 val_cc=0.8412
+seed 0 eeg_cnn {} epoch 14/30 train=2.47875e-05 val_mse=4.29426e-05 val_cc=0.8122
+seed 0 eeg_cnn {} epoch 15/30 train=1.93253e-05 val_mse=1.01684e-05 val_cc=0.8498
+seed 0 eeg_cnn {} epoch 16/30 train=1.79907e-05 val_mse=1.30812e-05 val_cc=0.8450
+seed 0 eeg_cnn {} epoch 17/30 train=1.90233e-05 val_mse=8.54287e-06 val_cc=0.8454
+seed 0 eeg_cnn {} epoch 18/30 train=2.04269e-05 val_mse=7.74162e-06 val_cc=0.8579
+seed 0 eeg_cnn {} epoch 19/30 train=1.44327e-05 val_mse=9.77437e-06 val_cc=0.8521
+seed 0 eeg_cnn {} epoch 20/30 train=1.69911e-05 val_mse=7.80594e-06 val_cc=0.8606
+seed 0 eeg_cnn {} epoch 21/30 train=1.5993e-05 val_mse=7.44263e-06 val_cc=0.8620
+seed 0 eeg_cnn {} epoch 22/30 train=1.34745e-05 val_mse=8.16786e-06 val_cc=0.8607
+seed 0 eeg_cnn {} epoch 23/30 train=1.69722e-05 val_mse=7.28812e-06 val_cc=0.8651
+seed 0 eeg_cnn {} epoch 24/30 train=1.38007e-05 val_mse=7.59457e-06 val_cc=0.8644
+seed 0 eeg_cnn {} epoch 25/30 train=1.27262e-05 val_mse=1.05756e-05 val_cc=0.8562
+seed 0 eeg_cnn {} epoch 26/30 train=1.58693e-05 val_mse=1.06022e-05 val_cc=0.8571
+seed 0 eeg_cnn {} epoch 27/30 train=1.68455e-05 val_mse=7.41975e-06 val_cc=0.8678
+seed 0 eeg_cnn {} epoch 28/30 train=1.22421e-05 val_mse=8.85982e-06 val_cc=0.8602
+seed 0 eeg_cnn {} epoch 29/30 train=1.09243e-05 val_mse=9.88979e-06 val_cc=0.8595
+seed 0 eeg_cnn {} epoch 30/30 train=1.18848e-05 val_mse=9.68053e-06 val_cc=0.8621
+seed 0 eeg_cnn epoch 1/30 train=0.00122779323 val_mse=6.10795083e-05 val_cc=0.479811479
+seed 0 eeg_cnn epoch 2/30 train=7.18094929e-05 val_mse=2.67663973e-05 val_cc=0.676011581
+seed 0 eeg_cnn epoch 3/30 train=4.50059915e-05 val_mse=1.58044763e-05 val_cc=0.752209847
+seed 0 eeg_cnn epoch 4/30 train=3.18008586e-05 val_mse=3.08988176e-05 val_cc=0.742724229
+seed 0 eeg_cnn epoch 5/30 train=2.75241594e-05 val_mse=1.34821136e-05 val_cc=0.80875351
+seed 0 eeg_cnn epoch 6/30 train=2.96734363e-05 val_mse=1.82011451e-05 val_cc=0.794598872
+seed 0 eeg_cnn epoch 7/30 train=3.60849377e-05 val_mse=1.49860182e-05 val_cc=0.838035855
+seed 0 eeg_cnn epoch 8/30 train=2.37270937e-05 val_mse=1.47691508e-05 val_cc=0.826576162
+seed 0 eeg_cnn epoch 9/30 train=2.32783833e-05 val_mse=1.2106119e-05 val_cc=0.84398709
+seed 0 eeg_cnn epoch 10/30 train=3.10307425e-05 val_mse=4.88419515e-05 val_cc=0.78757512
+seed 0 eeg_cnn epoch 11/30 train=3.19259893e-05 val_mse=2.02367204e-05 val_cc=0.835500489
+seed 0 eeg_cnn epoch 12/30 train=1.82292355e-05 val_mse=1.12621059e-05 val_cc=0.852405274
+seed 0 eeg_cnn epoch 13/30 train=1.83846194e-05 val_mse=1.70463312e-05 val_cc=0.841196785
+seed 0 eeg_cnn epoch 14/30 train=2.47874586e-05 val_mse=4.29425689e-05 val_cc=0.812238803
+seed 0 eeg_cnn epoch 15/30 train=1.93253153e-05 val_mse=1.01684006e-05 val_cc=0.84980734
+seed 0 eeg_cnn epoch 16/30 train=1.79906881e-05 val_mse=1.30812349e-05 val_cc=0.845042323
+seed 0 eeg_cnn epoch 17/30 train=1.90232632e-05 val_mse=8.54286908e-06 val_cc=0.845352946
+seed 0 eeg_cnn epoch 18/30 train=2.04269024e-05 val_mse=7.74162402e-06 val_cc=0.857938401
+seed 0 eeg_cnn epoch 19/30 train=1.4432687e-05 val_mse=9.77437246e-06 val_cc=0.852052211
+seed 0 eeg_cnn epoch 20/30 train=1.69911208e-05 val_mse=7.80593853e-06 val_cc=0.860639572
+seed 0 eeg_cnn epoch 21/30 train=1.5993012e-05 val_mse=7.4426285e-06 val_cc=0.862040688
+seed 0 eeg_cnn epoch 22/30 train=1.34745032e-05 val_mse=8.16786117e-06 val_cc=0.860736622
+seed 0 eeg_cnn epoch 23/30 train=1.69721714e-05 val_mse=7.28812214e-06 val_cc=0.865136324
+seed 0 eeg_cnn epoch 24/30 train=1.38007344e-05 val_mse=7.59456618e-06 val_cc=0.864356524
+seed 0 eeg_cnn epoch 25/30 train=1.27261565e-05 val_mse=1.05755998e-05 val_cc=0.856218278
+seed 0 eeg_cnn epoch 26/30 train=1.58692903e-05 val_mse=1.06022093e-05 val_cc=0.857133237
+seed 0 eeg_cnn epoch 27/30 train=1.68454969e-05 val_mse=7.41974871e-06 val_cc=0.86778498
+seed 0 eeg_cnn epoch 28/30 train=1.22421464e-05 val_mse=8.85981945e-06 val_cc=0.860203276
+seed 0 eeg_cnn epoch 29/30 train=1.09242718e-05 val_mse=9.88979202e-06 val_cc=0.859485688
+seed 0 eeg_cnn epoch 30/30 train=1.18848366e-05 val_mse=9.68052872e-06 val_cc=0.862088498
+==> seed 0 eeg_cnn: test mse=1.60614e-05 cc=0.7724
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 1/30 train=0.00179436 val_mse=0.000218293 val_cc=0.0067
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 2/30 train=0.000143742 val_mse=0.000133734 val_cc=-0.0133
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 3/30 train=9.65143e-05 val_mse=6.06355e-05 val_cc=0.0107
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 4/30 train=7.77728e-05 val_mse=4.95116e-05 val_cc=0.0151
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 5/30 train=6.8877e-05 val_mse=5.90346e-05 val_cc=-0.0079
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 6/30 train=6.53245e-05 val_mse=3.92299e-05 val_cc=0.0429
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 7/30 train=5.98711e-05 val_mse=4.20547e-05 val_cc=0.1155
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 8/30 train=5.93793e-05 val_mse=3.91177e-05 val_cc=0.1744
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 9/30 train=5.33428e-05 val_mse=3.54464e-05 val_cc=0.3360
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 10/30 train=3.56299e-05 val_mse=2.48653e-05 val_cc=0.5347
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 11/30 train=3.10913e-05 val_mse=2.0836e-05 val_cc=0.5893
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 12/30 train=3.05151e-05 val_mse=1.60032e-05 val_cc=0.7100
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 13/30 train=2.29882e-05 val_mse=1.94504e-05 val_cc=0.7223
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 14/30 train=2.0761e-05 val_mse=1.24615e-05 val_cc=0.7681
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 15/30 train=2.25466e-05 val_mse=1.43646e-05 val_cc=0.7749
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 16/30 train=1.93525e-05 val_mse=1.773e-05 val_cc=0.7743
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 17/30 train=1.89228e-05 val_mse=1.20717e-05 val_cc=0.7920
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 18/30 train=1.82067e-05 val_mse=1.22388e-05 val_cc=0.7871
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 19/30 train=1.74639e-05 val_mse=1.20176e-05 val_cc=0.7948
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 20/30 train=1.76158e-05 val_mse=1.15847e-05 val_cc=0.7949
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 21/30 train=1.60077e-05 val_mse=1.20154e-05 val_cc=0.8115
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 22/30 train=1.47424e-05 val_mse=1.41625e-05 val_cc=0.8198
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 23/30 train=1.51346e-05 val_mse=9.63466e-06 val_cc=0.8262
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 24/30 train=1.37887e-05 val_mse=9.08265e-06 val_cc=0.8310
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 25/30 train=1.46697e-05 val_mse=1.04877e-05 val_cc=0.8209
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 26/30 train=1.34495e-05 val_mse=9.79115e-06 val_cc=0.8205
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 27/30 train=1.37454e-05 val_mse=8.96697e-06 val_cc=0.8354
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 28/30 train=1.3353e-05 val_mse=8.55836e-06 val_cc=0.8351
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 29/30 train=1.19428e-05 val_mse=1.2689e-05 val_cc=0.8373
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 30/30 train=1.15671e-05 val_mse=8.96083e-06 val_cc=0.8417
+seed 0 eeg_imu_cnn epoch 1/30 train=0.00179435752 val_mse=0.000218292516 val_cc=0.00672803117
+seed 0 eeg_imu_cnn epoch 2/30 train=0.00014374206 val_mse=0.000133734007 val_cc=-0.0132731327
+seed 0 eeg_imu_cnn epoch 3/30 train=9.65143172e-05 val_mse=6.06355412e-05 val_cc=0.0107142945
+seed 0 eeg_imu_cnn epoch 4/30 train=7.77728428e-05 val_mse=4.95115539e-05 val_cc=0.015107153
+seed 0 eeg_imu_cnn epoch 5/30 train=6.88770483e-05 val_mse=5.90345861e-05 val_cc=-0.0078975428
+seed 0 eeg_imu_cnn epoch 6/30 train=6.53244632e-05 val_mse=3.92298617e-05 val_cc=0.0429181468
+seed 0 eeg_imu_cnn epoch 7/30 train=5.98710851e-05 val_mse=4.20547343e-05 val_cc=0.115532683
+seed 0 eeg_imu_cnn epoch 8/30 train=5.93792858e-05 val_mse=3.9117702e-05 val_cc=0.174365383
+seed 0 eeg_imu_cnn epoch 9/30 train=5.33428416e-05 val_mse=3.54463963e-05 val_cc=0.335999939
+seed 0 eeg_imu_cnn epoch 10/30 train=3.56298957e-05 val_mse=2.48652652e-05 val_cc=0.534678864
+seed 0 eeg_imu_cnn epoch 11/30 train=3.10913459e-05 val_mse=2.08359663e-05 val_cc=0.589341506
+seed 0 eeg_imu_cnn epoch 12/30 train=3.05150792e-05 val_mse=1.60031702e-05 val_cc=0.710021841
+seed 0 eeg_imu_cnn epoch 13/30 train=2.29882057e-05 val_mse=1.94504383e-05 val_cc=0.722258491
+seed 0 eeg_imu_cnn epoch 14/30 train=2.07609872e-05 val_mse=1.246146e-05 val_cc=0.768145563
+seed 0 eeg_imu_cnn epoch 15/30 train=2.25465563e-05 val_mse=1.43646146e-05 val_cc=0.774860875
+seed 0 eeg_imu_cnn epoch 16/30 train=1.9352475e-05 val_mse=1.77300249e-05 val_cc=0.774300629
+seed 0 eeg_imu_cnn epoch 17/30 train=1.89227813e-05 val_mse=1.2071721e-05 val_cc=0.792001622
+seed 0 eeg_imu_cnn epoch 18/30 train=1.82067329e-05 val_mse=1.2238812e-05 val_cc=0.787061842
+seed 0 eeg_imu_cnn epoch 19/30 train=1.74639291e-05 val_mse=1.20176285e-05 val_cc=0.794788313
+seed 0 eeg_imu_cnn epoch 20/30 train=1.76157557e-05 val_mse=1.15847298e-05 val_cc=0.79487689
+seed 0 eeg_imu_cnn epoch 21/30 train=1.60076957e-05 val_mse=1.20153718e-05 val_cc=0.811493939
+seed 0 eeg_imu_cnn epoch 22/30 train=1.47423588e-05 val_mse=1.4162538e-05 val_cc=0.81984814
+seed 0 eeg_imu_cnn epoch 23/30 train=1.51345769e-05 val_mse=9.6346568e-06 val_cc=0.826240689
+seed 0 eeg_imu_cnn epoch 24/30 train=1.3788741e-05 val_mse=9.08264918e-06 val_cc=0.831027618
+seed 0 eeg_imu_cnn epoch 25/30 train=1.46697253e-05 val_mse=1.04876573e-05 val_cc=0.820904515
+seed 0 eeg_imu_cnn epoch 26/30 train=1.34495324e-05 val_mse=9.79115336e-06 val_cc=0.820465853
+seed 0 eeg_imu_cnn epoch 27/30 train=1.37453945e-05 val_mse=8.96697421e-06 val_cc=0.835400641
+seed 0 eeg_imu_cnn epoch 28/30 train=1.33530367e-05 val_mse=8.55835834e-06 val_cc=0.83507794
+seed 0 eeg_imu_cnn epoch 29/30 train=1.19428033e-05 val_mse=1.26889972e-05 val_cc=0.837284452
+seed 0 eeg_imu_cnn epoch 30/30 train=1.1567108e-05 val_mse=8.96083353e-06 val_cc=0.841677464
+==> seed 0 eeg_imu_cnn: test mse=1.67505e-05 cc=0.7569
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 1/30 train=0.00320611 val_mse=6.97654e-05 val_cc=0.4357
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 2/30 train=7.13457e-05 val_mse=3.09875e-05 val_cc=0.6173
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 3/30 train=4.3052e-05 val_mse=2.26288e-05 val_cc=0.6653
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 4/30 train=3.15142e-05 val_mse=2.18008e-05 val_cc=0.7192
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 5/30 train=2.61688e-05 val_mse=1.44108e-05 val_cc=0.7958
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 6/30 train=2.22394e-05 val_mse=1.38759e-05 val_cc=0.7915
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 7/30 train=2.14562e-05 val_mse=1.04743e-05 val_cc=0.8161
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 8/30 train=2.03064e-05 val_mse=3.57316e-05 val_cc=0.7820
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 9/30 train=2.07515e-05 val_mse=1.22571e-05 val_cc=0.8227
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 10/30 train=2.42504e-05 val_mse=1.01812e-05 val_cc=0.8191
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 11/30 train=2.11927e-05 val_mse=9.5155e-06 val_cc=0.8370
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 12/30 train=1.73464e-05 val_mse=1.14604e-05 val_cc=0.8487
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 13/30 train=2.97357e-05 val_mse=9.95054e-06 val_cc=0.8436
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 14/30 train=1.58301e-05 val_mse=2.19005e-05 val_cc=0.8423
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 15/30 train=2.54959e-05 val_mse=1.0902e-05 val_cc=0.8475
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 16/30 train=2.60259e-05 val_mse=9.37812e-06 val_cc=0.8540
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 17/30 train=2.21307e-05 val_mse=4.37707e-05 val_cc=0.8150
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 18/30 train=2.12688e-05 val_mse=7.94602e-06 val_cc=0.8626
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 19/30 train=1.77514e-05 val_mse=1.47963e-05 val_cc=0.8491
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 20/30 train=1.48438e-05 val_mse=8.97572e-06 val_cc=0.8583
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 21/30 train=1.40602e-05 val_mse=9.68114e-06 val_cc=0.8551
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 22/30 train=1.2619e-05 val_mse=8.0905e-06 val_cc=0.8687
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 23/30 train=4.60758e-05 val_mse=7.73481e-06 val_cc=0.8556
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 24/30 train=1.17977e-05 val_mse=6.94592e-06 val_cc=0.8653
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 25/30 train=1.05803e-05 val_mse=7.45959e-06 val_cc=0.8624
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 26/30 train=1.20283e-05 val_mse=6.88283e-06 val_cc=0.8675
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 27/30 train=1.03376e-05 val_mse=6.91574e-06 val_cc=0.8666
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 28/30 train=1.03279e-05 val_mse=7.05995e-06 val_cc=0.8658
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 29/30 train=9.46594e-06 val_mse=9.68717e-06 val_cc=0.8631
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 30/30 train=1.02863e-05 val_mse=7.32866e-06 val_cc=0.8667
+seed 0 motion_adaptive epoch 1/30 train=0.00320611246 val_mse=6.97653735e-05 val_cc=0.435710046
+seed 0 motion_adaptive epoch 2/30 train=7.13456639e-05 val_mse=3.0987479e-05 val_cc=0.617258414
+seed 0 motion_adaptive epoch 3/30 train=4.30520285e-05 val_mse=2.2628759e-05 val_cc=0.665265601
+seed 0 motion_adaptive epoch 4/30 train=3.15142125e-05 val_mse=2.1800835e-05 val_cc=0.719163205
+seed 0 motion_adaptive epoch 5/30 train=2.61687517e-05 val_mse=1.44108087e-05 val_cc=0.795771591
+seed 0 motion_adaptive epoch 6/30 train=2.2239427e-05 val_mse=1.38759315e-05 val_cc=0.791529374
+seed 0 motion_adaptive epoch 7/30 train=2.14562136e-05 val_mse=1.04743404e-05 val_cc=0.816068576
+seed 0 motion_adaptive epoch 8/30 train=2.03063594e-05 val_mse=3.5731589e-05 val_cc=0.782029127
+seed 0 motion_adaptive epoch 9/30 train=2.07515383e-05 val_mse=1.22570839e-05 val_cc=0.822709386
+seed 0 motion_adaptive epoch 10/30 train=2.42504362e-05 val_mse=1.01812495e-05 val_cc=0.819128536
+seed 0 motion_adaptive epoch 11/30 train=2.11927459e-05 val_mse=9.51549685e-06 val_cc=0.836973301
+seed 0 motion_adaptive epoch 12/30 train=1.7346426e-05 val_mse=1.14603984e-05 val_cc=0.848683794
+seed 0 motion_adaptive epoch 13/30 train=2.97356687e-05 val_mse=9.95054046e-06 val_cc=0.843631666
+seed 0 motion_adaptive epoch 14/30 train=1.58301352e-05 val_mse=2.19004558e-05 val_cc=0.842281256
+seed 0 motion_adaptive epoch 15/30 train=2.54959131e-05 val_mse=1.09020035e-05 val_cc=0.847519913
+seed 0 motion_adaptive epoch 16/30 train=2.60258667e-05 val_mse=9.37811875e-06 val_cc=0.854016658
+seed 0 motion_adaptive epoch 17/30 train=2.21307446e-05 val_mse=4.37706977e-05 val_cc=0.814965645
+seed 0 motion_adaptive epoch 18/30 train=2.12688405e-05 val_mse=7.94601725e-06 val_cc=0.862591589
+seed 0 motion_adaptive epoch 19/30 train=1.77513639e-05 val_mse=1.4796306e-05 val_cc=0.849084828
+seed 0 motion_adaptive epoch 20/30 train=1.48437553e-05 val_mse=8.97571756e-06 val_cc=0.858322011
+seed 0 motion_adaptive epoch 21/30 train=1.40601564e-05 val_mse=9.68114451e-06 val_cc=0.855132
+seed 0 motion_adaptive epoch 22/30 train=1.2619003e-05 val_mse=8.09050163e-06 val_cc=0.868742098
+seed 0 motion_adaptive epoch 23/30 train=4.60757677e-05 val_mse=7.73481039e-06 val_cc=0.855646545
+seed 0 motion_adaptive epoch 24/30 train=1.1797667e-05 val_mse=6.94592371e-06 val_cc=0.865308316
+seed 0 motion_adaptive epoch 25/30 train=1.05802981e-05 val_mse=7.45959081e-06 val_cc=0.862433733
+seed 0 motion_adaptive epoch 26/30 train=1.20282548e-05 val_mse=6.88283262e-06 val_cc=0.867508703
+seed 0 motion_adaptive epoch 27/30 train=1.03375821e-05 val_mse=6.91574444e-06 val_cc=0.866587285
+seed 0 motion_adaptive epoch 28/30 train=1.03278518e-05 val_mse=7.05994751e-06 val_cc=0.865829815
+seed 0 motion_adaptive epoch 29/30 train=9.46593874e-06 val_mse=9.68716946e-06 val_cc=0.863073316
+seed 0 motion_adaptive epoch 30/30 train=1.0286276e-05 val_mse=7.32865723e-06 val_cc=0.866653844
+==> seed 0 motion_adaptive: test mse=1.47513e-05 cc=0.7847
+
+Test metrics, mean ± std over 1 seeds:
+  no_denoising     mse 0.0001 ± 0.0000   cc 0.739 ± 0.000   best epoch nan
+  eeg_cnn          mse 0.0000 ± nan   cc 0.772 ± nan   best epoch 23.0
+  eeg_imu_cnn      mse 0.0000 ± nan   cc 0.757 ± nan   best epoch 28.0
+  motion_adaptive  mse 0.0000 ± nan   cc 0.785 ± nan   best epoch 26.0
+
+Saved metrics and plots to results_imu_fix/

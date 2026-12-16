@@ -147,7 +147,7 @@ python -m ipykernel install --user \
 From the project root, with the environment active:
 
 ```bash
-python -m src.train                   # 30 epochs x 5 seeds, grid search for B and C
+python -m src.train                   # 30 epochs x 5 seeds, plain CNNs (kernel 7)
 python -m src.plot_denoised           # plot held-out trials + denoised output (seed 0)
 ```
 
@@ -155,15 +155,17 @@ Options for `src.train`: `--epochs` (default 30), `--seeds` (default 5), `--lr`,
 `--raw`, `--out`, `--n_val`
 (validation trials, default 3), `--n_test` (test trials, default 5).
 
-Training defaults to residual U-Nets for Models B and C. Model B concatenates
-EEG with six synchronized accelerometer channels before encoding. Model C
-encodes EEG and acceleration separately, applies a learned EEG scalar and
-sigmoid motion gate, then fuses features at each skip scale. Both decoders
-predict an artifact to subtract from the input EEG. Model A remains the EEG-only CNN.
-Use `--architecture cnn` to train the original B and C.
+Training defaults to the plain 1D CNNs (kernel size 7, dilation 1, stride 1).
+Model B concatenates EEG with six synchronized accelerometer channels as input
+channels. Model C encodes EEG and acceleration separately, applies a learned EEG
+scalar and a sigmoid motion gate, then decodes the fused features. Pass several
+values to `--kernel-sizes`, `--dilations` or `--strides` to grid-search them
+(the best configuration per model and seed is chosen on validation MSE).
 
-U-Net search varies `--kernel-sizes` and `--dilations` and uses fixed stride-2
-downsampling between levels. This command reproduces the matched three-seed
+Use `--architecture unet` to train residual U-Nets for Models B and C instead.
+Both decoders then predict an artifact to subtract from the input EEG, fusion
+happens at each skip scale, and the U-Net uses fixed stride-2 downsampling
+between levels (so `--strides` must stay 1). This command reproduces the matched three-seed
 comparison, with residual U-Nets for A, B, and C:
 
 ```bash
@@ -193,7 +195,7 @@ python -m src.aggregate --log train_full.log --out results_multiseed
 For a single-seed Model C run with the optional EEG gate:
 
 ```bash
-python -m src.train --model motion_adaptive --architecture cnn --eeg-gate --seeds 1 --epochs 5 --out results_eeg_gate
+python -m src.train --model motion_adaptive --eeg-gate --seeds 1 --epochs 5 --out results_eeg_gate
 ```
 
 The EEG gate applies a Conv1D and sigmoid to produce a weight per channel

@@ -1,0 +1,192 @@
+train windows: 30077, test windows: 10585, val windows: 6351
+seed 0 eeg_cnn {} epoch 1/30 train=0.238723 val_mse=0.254064 val_cc=0.8689
+seed 0 eeg_cnn {} epoch 2/30 train=0.211558 val_mse=0.240624 val_cc=0.8750
+seed 0 eeg_cnn {} epoch 3/30 train=0.207452 val_mse=0.278147 val_cc=0.8728
+seed 0 eeg_cnn {} epoch 4/30 train=0.205237 val_mse=0.242383 val_cc=0.8771
+seed 0 eeg_cnn {} epoch 5/30 train=0.20264 val_mse=0.244871 val_cc=0.8748
+seed 0 eeg_cnn {} epoch 6/30 train=0.201261 val_mse=0.24277 val_cc=0.8755
+seed 0 eeg_cnn {} epoch 7/30 train=0.200078 val_mse=0.242564 val_cc=0.8749
+seed 0 eeg_cnn {} epoch 8/30 train=0.198653 val_mse=0.231989 val_cc=0.8786
+seed 0 eeg_cnn {} epoch 9/30 train=0.198948 val_mse=0.231975 val_cc=0.8794
+seed 0 eeg_cnn {} epoch 10/30 train=0.197675 val_mse=0.240385 val_cc=0.8790
+seed 0 eeg_cnn {} epoch 11/30 train=0.197248 val_mse=0.229046 val_cc=0.8794
+seed 0 eeg_cnn {} epoch 12/30 train=0.196833 val_mse=0.230306 val_cc=0.8784
+seed 0 eeg_cnn {} epoch 13/30 train=0.19693 val_mse=0.240101 val_cc=0.8779
+seed 0 eeg_cnn {} epoch 14/30 train=0.196016 val_mse=0.230816 val_cc=0.8786
+seed 0 eeg_cnn {} epoch 15/30 train=0.195804 val_mse=0.229511 val_cc=0.8791
+seed 0 eeg_cnn {} epoch 16/30 train=0.194937 val_mse=0.248842 val_cc=0.8788
+seed 0 eeg_cnn {} epoch 17/30 train=0.195185 val_mse=0.243587 val_cc=0.8753
+seed 0 eeg_cnn {} epoch 18/30 train=0.194506 val_mse=0.240417 val_cc=0.8781
+seed 0 eeg_cnn {} epoch 19/30 train=0.194458 val_mse=0.244352 val_cc=0.8783
+seed 0 eeg_cnn {} epoch 20/30 train=0.193826 val_mse=0.237922 val_cc=0.8799
+seed 0 eeg_cnn {} epoch 21/30 train=0.193914 val_mse=0.232047 val_cc=0.8782
+seed 0 eeg_cnn {} epoch 22/30 train=0.193604 val_mse=0.240871 val_cc=0.8780
+seed 0 eeg_cnn {} epoch 23/30 train=0.193809 val_mse=0.24118 val_cc=0.8793
+seed 0 eeg_cnn {} epoch 24/30 train=0.19383 val_mse=0.231785 val_cc=0.8793
+seed 0 eeg_cnn {} epoch 25/30 train=0.192481 val_mse=0.24002 val_cc=0.8792
+seed 0 eeg_cnn {} epoch 26/30 train=0.192692 val_mse=0.245267 val_cc=0.8790
+seed 0 eeg_cnn {} epoch 27/30 train=0.192529 val_mse=0.230485 val_cc=0.8803
+seed 0 eeg_cnn {} epoch 28/30 train=0.192365 val_mse=0.229086 val_cc=0.8806
+seed 0 eeg_cnn {} epoch 29/30 train=0.191924 val_mse=0.231185 val_cc=0.8801
+seed 0 eeg_cnn {} epoch 30/30 train=0.192084 val_mse=0.237567 val_cc=0.8790
+seed 0 eeg_cnn epoch 1/30 train=0.238722711 val_mse=0.254064338 val_cc=0.868875732
+seed 0 eeg_cnn epoch 2/30 train=0.211558189 val_mse=0.240623861 val_cc=0.875010511
+seed 0 eeg_cnn epoch 3/30 train=0.207452402 val_mse=0.278146571 val_cc=0.872836279
+seed 0 eeg_cnn epoch 4/30 train=0.205236508 val_mse=0.242382806 val_cc=0.877057038
+seed 0 eeg_cnn epoch 5/30 train=0.202640225 val_mse=0.244870598 val_cc=0.874755907
+seed 0 eeg_cnn epoch 6/30 train=0.201260791 val_mse=0.242770182 val_cc=0.875533673
+seed 0 eeg_cnn epoch 7/30 train=0.200078474 val_mse=0.242564221 val_cc=0.874918328
+seed 0 eeg_cnn epoch 8/30 train=0.198653226 val_mse=0.231989012 val_cc=0.878567056
+seed 0 eeg_cnn epoch 9/30 train=0.198947798 val_mse=0.231975237 val_cc=0.879428685
+seed 0 eeg_cnn epoch 10/30 train=0.197675186 val_mse=0.24038543 val_cc=0.879048336
+seed 0 eeg_cnn epoch 11/30 train=0.197247507 val_mse=0.229046046 val_cc=0.879449869
+seed 0 eeg_cnn epoch 12/30 train=0.196833093 val_mse=0.23030552 val_cc=0.878430929
+seed 0 eeg_cnn epoch 13/30 train=0.196929898 val_mse=0.240100658 val_cc=0.877920195
+seed 0 eeg_cnn epoch 14/30 train=0.196016244 val_mse=0.230815906 val_cc=0.87861304
+seed 0 eeg_cnn epoch 15/30 train=0.19580359 val_mse=0.229511185 val_cc=0.8791374
+seed 0 eeg_cnn epoch 16/30 train=0.194936626 val_mse=0.248841742 val_cc=0.878791996
+seed 0 eeg_cnn epoch 17/30 train=0.195184784 val_mse=0.243587062 val_cc=0.875280804
+seed 0 eeg_cnn epoch 18/30 train=0.194505668 val_mse=0.2404165 val_cc=0.878075524
+seed 0 eeg_cnn epoch 19/30 train=0.194457906 val_mse=0.244351896 val_cc=0.878339215
+seed 0 eeg_cnn epoch 20/30 train=0.193826389 val_mse=0.237922254 val_cc=0.879900356
+seed 0 eeg_cnn epoch 21/30 train=0.193914168 val_mse=0.232047125 val_cc=0.878167288
+seed 0 eeg_cnn epoch 22/30 train=0.193604482 val_mse=0.240870817 val_cc=0.8780263
+seed 0 eeg_cnn epoch 23/30 train=0.193809392 val_mse=0.241179641 val_cc=0.879330745
+seed 0 eeg_cnn epoch 24/30 train=0.193829945 val_mse=0.231785399 val_cc=0.879334536
+seed 0 eeg_cnn epoch 25/30 train=0.192480884 val_mse=0.240019653 val_cc=0.879182697
+seed 0 eeg_cnn epoch 26/30 train=0.192692256 val_mse=0.245267325 val_cc=0.879005928
+seed 0 eeg_cnn epoch 27/30 train=0.192529003 val_mse=0.230485202 val_cc=0.880347891
+seed 0 eeg_cnn epoch 28/30 train=0.192365214 val_mse=0.229086202 val_cc=0.880563053
+seed 0 eeg_cnn epoch 29/30 train=0.191924305 val_mse=0.231185094 val_cc=0.880064779
+seed 0 eeg_cnn epoch 30/30 train=0.192083645 val_mse=0.237566886 val_cc=0.879034265
+==> seed 0 eeg_cnn: test mse=0.449761 cc=0.7892
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 1/30 train=0.241918 val_mse=0.259353 val_cc=0.8640
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 2/30 train=0.196588 val_mse=0.243172 val_cc=0.8725
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 3/30 train=0.188168 val_mse=0.277159 val_cc=0.8678
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 4/30 train=0.182963 val_mse=0.242697 val_cc=0.8736
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 5/30 train=0.179868 val_mse=0.238008 val_cc=0.8753
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 6/30 train=0.177511 val_mse=0.241638 val_cc=0.8756
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 7/30 train=0.175675 val_mse=0.24849 val_cc=0.8747
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 8/30 train=0.173494 val_mse=0.240092 val_cc=0.8762
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 9/30 train=0.173128 val_mse=0.234019 val_cc=0.8778
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 10/30 train=0.172575 val_mse=0.239216 val_cc=0.8777
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 11/30 train=0.170374 val_mse=0.233129 val_cc=0.8774
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 12/30 train=0.170452 val_mse=0.239001 val_cc=0.8780
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 13/30 train=0.169737 val_mse=0.260451 val_cc=0.8732
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 14/30 train=0.169264 val_mse=0.230422 val_cc=0.8779
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 15/30 train=0.168305 val_mse=0.236367 val_cc=0.8783
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 16/30 train=0.167581 val_mse=0.254082 val_cc=0.8770
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 17/30 train=0.167663 val_mse=0.235842 val_cc=0.8765
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 18/30 train=0.166668 val_mse=0.238596 val_cc=0.8770
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 19/30 train=0.166809 val_mse=0.244413 val_cc=0.8784
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 20/30 train=0.165875 val_mse=0.247462 val_cc=0.8783
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 21/30 train=0.165738 val_mse=0.239612 val_cc=0.8781
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 22/30 train=0.165115 val_mse=0.246605 val_cc=0.8772
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 23/30 train=0.165632 val_mse=0.240919 val_cc=0.8768
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 24/30 train=0.164835 val_mse=0.230941 val_cc=0.8778
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 25/30 train=0.164108 val_mse=0.243138 val_cc=0.8772
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 26/30 train=0.164479 val_mse=0.251894 val_cc=0.8780
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 27/30 train=0.164338 val_mse=0.238589 val_cc=0.8770
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 28/30 train=0.163509 val_mse=0.235828 val_cc=0.8771
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 29/30 train=0.163169 val_mse=0.233536 val_cc=0.8779
+seed 0 eeg_imu_cnn {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 30/30 train=0.162454 val_mse=0.241516 val_cc=0.8766
+seed 0 eeg_imu_cnn epoch 1/30 train=0.241917928 val_mse=0.259352893 val_cc=0.864016527
+seed 0 eeg_imu_cnn epoch 2/30 train=0.196588148 val_mse=0.243171672 val_cc=0.87252347
+seed 0 eeg_imu_cnn epoch 3/30 train=0.188167622 val_mse=0.277159135 val_cc=0.867824613
+seed 0 eeg_imu_cnn epoch 4/30 train=0.182963288 val_mse=0.242696861 val_cc=0.873625325
+seed 0 eeg_imu_cnn epoch 5/30 train=0.179868091 val_mse=0.238007653 val_cc=0.875297012
+seed 0 eeg_imu_cnn epoch 6/30 train=0.177511363 val_mse=0.241638201 val_cc=0.875550784
+seed 0 eeg_imu_cnn epoch 7/30 train=0.175675467 val_mse=0.248490088 val_cc=0.87474644
+seed 0 eeg_imu_cnn epoch 8/30 train=0.173494265 val_mse=0.240092404 val_cc=0.876208321
+seed 0 eeg_imu_cnn epoch 9/30 train=0.173128001 val_mse=0.234019301 val_cc=0.877823006
+seed 0 eeg_imu_cnn epoch 10/30 train=0.172574864 val_mse=0.239215744 val_cc=0.877668439
+seed 0 eeg_imu_cnn epoch 11/30 train=0.170374051 val_mse=0.233128903 val_cc=0.877356846
+seed 0 eeg_imu_cnn epoch 12/30 train=0.17045196 val_mse=0.239001198 val_cc=0.878035729
+seed 0 eeg_imu_cnn epoch 13/30 train=0.169736576 val_mse=0.260450918 val_cc=0.873211306
+seed 0 eeg_imu_cnn epoch 14/30 train=0.169264237 val_mse=0.230421786 val_cc=0.877854172
+seed 0 eeg_imu_cnn epoch 15/30 train=0.168304688 val_mse=0.236367497 val_cc=0.878327871
+seed 0 eeg_imu_cnn epoch 16/30 train=0.167580716 val_mse=0.254082492 val_cc=0.876963891
+seed 0 eeg_imu_cnn epoch 17/30 train=0.16766343 val_mse=0.23584193 val_cc=0.876451077
+seed 0 eeg_imu_cnn epoch 18/30 train=0.166667857 val_mse=0.238595935 val_cc=0.877038226
+seed 0 eeg_imu_cnn epoch 19/30 train=0.166808723 val_mse=0.244413261 val_cc=0.878424617
+seed 0 eeg_imu_cnn epoch 20/30 train=0.165874954 val_mse=0.247461627 val_cc=0.87834907
+seed 0 eeg_imu_cnn epoch 21/30 train=0.165738391 val_mse=0.239612393 val_cc=0.878103941
+seed 0 eeg_imu_cnn epoch 22/30 train=0.165114958 val_mse=0.246605359 val_cc=0.877195275
+seed 0 eeg_imu_cnn epoch 23/30 train=0.16563225 val_mse=0.240918999 val_cc=0.876830609
+seed 0 eeg_imu_cnn epoch 24/30 train=0.164834996 val_mse=0.23094124 val_cc=0.877794051
+seed 0 eeg_imu_cnn epoch 25/30 train=0.164108021 val_mse=0.243137882 val_cc=0.877208529
+seed 0 eeg_imu_cnn epoch 26/30 train=0.164479285 val_mse=0.251894428 val_cc=0.878030777
+seed 0 eeg_imu_cnn epoch 27/30 train=0.16433803 val_mse=0.238589003 val_cc=0.876999353
+seed 0 eeg_imu_cnn epoch 28/30 train=0.163509314 val_mse=0.235828189 val_cc=0.8770806
+seed 0 eeg_imu_cnn epoch 29/30 train=0.163168522 val_mse=0.233535833 val_cc=0.877909388
+seed 0 eeg_imu_cnn epoch 30/30 train=0.162454388 val_mse=0.241515567 val_cc=0.876627516
+==> seed 0 eeg_imu_cnn: test mse=0.43961 cc=0.7872
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 1/30 train=0.222818 val_mse=0.246859 val_cc=0.8699
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 2/30 train=0.184097 val_mse=0.238832 val_cc=0.8744
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 3/30 train=0.176253 val_mse=0.268748 val_cc=0.8686
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 4/30 train=0.171965 val_mse=0.242602 val_cc=0.8737
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 5/30 train=0.169203 val_mse=0.237618 val_cc=0.8747
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 6/30 train=0.16662 val_mse=0.246075 val_cc=0.8734
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 7/30 train=0.164353 val_mse=0.2384 val_cc=0.8761
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 8/30 train=0.162659 val_mse=0.236672 val_cc=0.8762
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 9/30 train=0.161356 val_mse=0.237042 val_cc=0.8747
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 10/30 train=0.159587 val_mse=0.237576 val_cc=0.8754
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 11/30 train=0.158094 val_mse=0.236672 val_cc=0.8759
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 12/30 train=0.15764 val_mse=0.237639 val_cc=0.8755
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 13/30 train=0.156133 val_mse=0.245828 val_cc=0.8726
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 14/30 train=0.155307 val_mse=0.230754 val_cc=0.8746
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 15/30 train=0.154216 val_mse=0.237045 val_cc=0.8748
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 16/30 train=0.153447 val_mse=0.251286 val_cc=0.8740
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 17/30 train=0.152831 val_mse=0.244562 val_cc=0.8707
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 18/30 train=0.152509 val_mse=0.243683 val_cc=0.8723
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 19/30 train=0.151916 val_mse=0.244431 val_cc=0.8741
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 20/30 train=0.15027 val_mse=0.241002 val_cc=0.8742
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 21/30 train=0.150681 val_mse=0.240339 val_cc=0.8727
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 22/30 train=0.149443 val_mse=0.257666 val_cc=0.8712
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 23/30 train=0.149281 val_mse=0.245806 val_cc=0.8703
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 24/30 train=0.147919 val_mse=0.237929 val_cc=0.8724
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 25/30 train=0.147401 val_mse=0.248243 val_cc=0.8708
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 26/30 train=0.146741 val_mse=0.254992 val_cc=0.8719
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 27/30 train=0.146853 val_mse=0.244875 val_cc=0.8713
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 28/30 train=0.145567 val_mse=0.242968 val_cc=0.8716
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 29/30 train=0.145193 val_mse=0.25072 val_cc=0.8696
+seed 0 motion_adaptive {'kernel_size': 7, 'stride': 1, 'dilation': 1} epoch 30/30 train=0.14448 val_mse=0.25342 val_cc=0.8685
+seed 0 motion_adaptive epoch 1/30 train=0.222817733 val_mse=0.24685905 val_cc=0.869936637
+seed 0 motion_adaptive epoch 2/30 train=0.184097097 val_mse=0.238832208 val_cc=0.874376396
+seed 0 motion_adaptive epoch 3/30 train=0.176252907 val_mse=0.26874849 val_cc=0.868595254
+seed 0 motion_adaptive epoch 4/30 train=0.171965198 val_mse=0.242602308 val_cc=0.873721701
+seed 0 motion_adaptive epoch 5/30 train=0.169203293 val_mse=0.237617783 val_cc=0.874747486
+seed 0 motion_adaptive epoch 6/30 train=0.166619852 val_mse=0.246074724 val_cc=0.873356344
+seed 0 motion_adaptive epoch 7/30 train=0.164352965 val_mse=0.238399986 val_cc=0.876120805
+seed 0 motion_adaptive epoch 8/30 train=0.162659136 val_mse=0.236671827 val_cc=0.876240693
+seed 0 motion_adaptive epoch 9/30 train=0.161356262 val_mse=0.237042294 val_cc=0.874725269
+seed 0 motion_adaptive epoch 10/30 train=0.15958704 val_mse=0.237576028 val_cc=0.875404509
+seed 0 motion_adaptive epoch 11/30 train=0.158093722 val_mse=0.236672334 val_cc=0.87586278
+seed 0 motion_adaptive epoch 12/30 train=0.157639825 val_mse=0.237639249 val_cc=0.875495257
+seed 0 motion_adaptive epoch 13/30 train=0.15613334 val_mse=0.245827619 val_cc=0.872571488
+seed 0 motion_adaptive epoch 14/30 train=0.155306945 val_mse=0.230754074 val_cc=0.874598147
+seed 0 motion_adaptive epoch 15/30 train=0.15421619 val_mse=0.237045 val_cc=0.874798972
+seed 0 motion_adaptive epoch 16/30 train=0.153446519 val_mse=0.251285716 val_cc=0.873996699
+seed 0 motion_adaptive epoch 17/30 train=0.152830862 val_mse=0.244562322 val_cc=0.87072788
+seed 0 motion_adaptive epoch 18/30 train=0.152509081 val_mse=0.243682931 val_cc=0.872282993
+seed 0 motion_adaptive epoch 19/30 train=0.151915633 val_mse=0.244430616 val_cc=0.874115669
+seed 0 motion_adaptive epoch 20/30 train=0.150269971 val_mse=0.241002177 val_cc=0.874169612
+seed 0 motion_adaptive epoch 21/30 train=0.150680603 val_mse=0.240339471 val_cc=0.872702777
+seed 0 motion_adaptive epoch 22/30 train=0.149442895 val_mse=0.257665564 val_cc=0.871209562
+seed 0 motion_adaptive epoch 23/30 train=0.14928146 val_mse=0.24580581 val_cc=0.870318709
+seed 0 motion_adaptive epoch 24/30 train=0.147918731 val_mse=0.237928732 val_cc=0.87241944
+seed 0 motion_adaptive epoch 25/30 train=0.147401098 val_mse=0.24824296 val_cc=0.870758782
+seed 0 motion_adaptive epoch 26/30 train=0.146740732 val_mse=0.254991861 val_cc=0.871851278
+seed 0 motion_adaptive epoch 27/30 train=0.146852993 val_mse=0.244874651 val_cc=0.871320683
+seed 0 motion_adaptive epoch 28/30 train=0.145566646 val_mse=0.242968123 val_cc=0.871609027
+seed 0 motion_adaptive epoch 29/30 train=0.14519332 val_mse=0.250719577 val_cc=0.869578024
+seed 0 motion_adaptive epoch 30/30 train=0.144480193 val_mse=0.253419767 val_cc=0.868464148
+==> seed 0 motion_adaptive: test mse=0.430282 cc=0.7869
+
+Test metrics, mean ± std over 1 seeds:
+  no_denoising     mse 3.8616 ± 0.0000   cc 0.739 ± 0.000   best epoch nan
+  eeg_cnn          mse 0.4498 ± nan   cc 0.789 ± nan   best epoch 11.0
+  eeg_imu_cnn      mse 0.4396 ± nan   cc 0.787 ± nan   best epoch 14.0
+  motion_adaptive  mse 0.4303 ± nan   cc 0.787 ± nan   best epoch 14.0
+
+Saved metrics and plots to results_standardized/

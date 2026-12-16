@@ -131,21 +131,25 @@ def main():
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--out", default="results")
-    ap.add_argument("--kernel-sizes", nargs="+", type=int, default=[5, 7])
-    ap.add_argument("--strides", nargs="+", type=int)
-    ap.add_argument("--dilations", nargs="+", type=int, default=[1, 2])
+    ap.add_argument("--kernel-sizes", nargs="+", type=int, default=[7],
+                    help="kernel sizes to search (several values = grid search)")
+    ap.add_argument("--strides", nargs="+", type=int, default=[1],
+                    help="strides to search (CNN only; U-Net needs 1)")
+    ap.add_argument("--dilations", nargs="+", type=int, default=[1],
+                    help="dilations to search (several values = grid search)")
     ap.add_argument("--n_val", "--val-trials", dest="val_trials", type=int, default=3)
     ap.add_argument("--n_test", type=int, default=5)
     ap.add_argument("--model", choices=MODELS, help="Train only the selected model")
-    ap.add_argument("--architecture", choices=("unet", "cnn"), default="unet",
-                    help="Architecture for Models B and C (default: residual U-Net)")
+    ap.add_argument("--architecture", choices=("unet", "cnn"), default="cnn",
+                    help="Architecture for Models B and C (default: plain CNN; "
+                         "'unet' = residual U-Net)")
     ap.add_argument("--eeg-unet", action="store_true",
                     help="Use an EEG-only residual U-Net for Model A")
+    ap.add_argument("--raw-eeg", action="store_true",
+                    help="Leave EEG in raw units (default: standardise by the clean channel's std)")
     ap.add_argument("--eeg-gate", action="store_true",
                     help="Enable the optional EEG feature gate in MotionAdaptiveCNN")
     args = ap.parse_args()
-    if args.strides is None:
-        args.strides = [1] if args.architecture == "unet" else [1, 2]
     if args.architecture == "unet" and args.model != "eeg_cnn" and any(s != 1 for s in args.strides):
         ap.error("U-Net uses fixed stride-2 downsampling between levels; use --strides 1")
     if args.eeg_gate and args.model not in (None, "motion_adaptive"):
@@ -160,7 +164,8 @@ def main():
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    data = build_datasets(args.raw, args.n_test, args.val_trials)
+    data = build_datasets(args.raw, args.n_test, args.val_trials,
+                          normalize=not args.raw_eeg)
     print(", ".join(f"{split} windows: {len(ds)}" for split, ds in data.items()))
     base_val, base_test = baseline(data["val"]), baseline(data["test"])
     grid = [
@@ -192,7 +197,8 @@ def main():
                     best_mse, best_epoch = mse, epoch
                     best_model, best_config, history[name][seed] = model, config, curve
             checkpoint = {"model_kwargs": {**best_config, "batch_norm": True},
-                          "normalize": False, "state_dict": best_model.state_dict()}
+                          "normalize": not args.raw_eeg, "imu_standardized": True,
+                          "state_dict": best_model.state_dict()}
             torch.save(checkpoint, out / f"{name}_seed{seed}_best.pt")
             result = evaluate(best_model, data["test"], dev)
             row = {"model": name, "seed": seed, **result, **best_config,

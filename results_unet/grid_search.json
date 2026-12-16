@@ -1,0 +1,34 @@
+{
+  "eeg_cnn": [
+    {
+      "seed": 0,
+      "best_epoch": 11,
+      "val_mse": 0.22904604556072117,
+      "val_cc": 0.8794498686864796
+    }
+  ],
+  "eeg_imu_cnn": [
+    {
+      "seed": 0,
+      "kernel_size": 7,
+      "stride": 1,
+      "dilation": 1,
+      "unet": true,
+      "best_epoch": 11,
+      "val_mse": 0.2653597072060137,
+      "val_cc": 0.8696402115927702
+    }
+  ],
+  "motion_adaptive": [
+    {
+      "seed": 0,
+      "kernel_size": 7,
+      "stride": 1,
+      "dilation": 1,
+      "unet": true,
+      "best_epoch": 15,
+      "val_mse": 0.2169482914824464,
+      "val_cc": 0.8822223193024936
+    }
+  ]
+}

@@ -1,3 +1,0 @@
-,mse,cc,kernel_size,stride,dilation,eeg_gate,params,best_epoch,best_val_mse,eeg_coefficient
-no_denoising,0.00012586181915988094,0.7390148061933414,,,,,,,,
-motion_adaptive,6.301328284691458e-05,0.44520737166443014,7,2,1,True,45346,5,5.106027490294997e-05,1.0309042930603027
