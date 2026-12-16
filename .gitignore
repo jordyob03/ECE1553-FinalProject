@@ -9,6 +9,8 @@ __pycache__/
 .venv/
 venv/
 env/
+.venv_plots/
+__pycache__/
 
 # Jupyter
 .ipynb_checkpoints/
