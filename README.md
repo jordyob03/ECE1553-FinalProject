@@ -39,7 +39,7 @@ edges and resampled the accelerometer signals to the EEG rate of 2048 Hz.
 The loader uses EEG2 as the noisy input and EEG1 as the reference.
 
 
-### Preprocessing
+## Preprocessing
 
 EEG and accelerometer signals are loaded from the synchronized PhysioBank
 (WFDB) recordings. PhysioNet aligned the signals using recorded trigger
