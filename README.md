@@ -374,11 +374,29 @@ Unlike the lightweight CNNs, which directly predict the denoised
 EEG waveform, the residual U-Nets estimate an artifact signal
 and subtract it from the contaminated input.
 
-We compared:
+All three models use a three-level 1D encoder-decoder with skip connections.
+The encoder downsamples by two between levels. The decoder uses linear
+upsampling, concatenates the corresponding skip features, and predicts an
+artifact through a 1×1 convolution.
 
-1. EEG-only residual U-Net
-2. Early-fusion EEG+IMU residual U-Net
-3. Motion-Adaptive residual U-Net
+- A encodes the noisy EEG channel. [EEG-only architecture](final_report/figures/unet_model_a_eeg_only.pdf)
+- B concatenates EEG and the six accelerometer channels before a shared encoder. [Early-fusion architecture](final_report/figures/unet_model_b_early_fusion.pdf)
+- C uses separate EEG and IMU encoders. At each level, it scales EEG features by a learned scalar, applies a sigmoid gate to IMU features, and projects their concatenation with a 1×1 convolution. [Motion-adaptive architecture](final_report/figures/unet_model_c_motion_adaptive.pdf)
+
+The normalized-input run used kernel size 7, dilation 1, BatchNorm1d,
+and five epochs for each seed (0, 1, 2). These hyperparameters were
+fixed for the comparison. Each run selected its checkpoint by validation
+MSE. EEG and its training target were scaled using the noisy training
+EEG standard deviation. Each IMU axis was standardized per trial.
+Held-out MSE was computed after converting predictions to raw EEG units.
+[Normalized-input metrics](results_unet_fixed_hparams_normalized_inputs/metrics.csv)
+
+In that run, A had the lowest mean held-out MSE and highest correlation,
+followed by B and then C. [Normalization comparison](results_unet_fixed_hparams_normalized_inputs/unet_input_normalization_comparison.png)
+
+The superseded `results_unet/` and `results_unet_multiseed/` directories
+were removed. The raw-input comparison metrics are included alongside
+the normalized-input results.
 
 The [raw EEG comparison](results_unet_fixed_hparams_normalized_inputs/raw_eeg_comparison_metrics.csv) used three random seeds,
 five training epochs, and one fixed hyperparameter configuration with kernel size 7 and dilation 1. EEG was kept in raw units and IMU axes were standardized per trial.
@@ -430,9 +448,8 @@ Across the experiments, several patterns emerge:
    A model may reduce large signal errors without better preserving
    the reference waveform's temporal pattern.
 
-5. **More complex architectures did not reverse the observed ranking
-   under the tested conditions.** However, this does not establish
-   that IMU information is generally unhelpful for EEG denoising.
+5. **The EEG-only U-Net led both U-Net comparisons.** The order of
+   the fusion models changed after EEG input normalization.
 
 These results suggest that EEG alone may provide sufficient information
 for much of the denoising task in this dataset, while the usefulness
