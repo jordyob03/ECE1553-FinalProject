@@ -71,22 +71,21 @@
 
 
 \begin{abstract}
-Movement can introduce artifacts into electroencephalography (EEG)
-recordings, making wearable EEG signals difficult to interpret.
-This project investigates whether accelerometer measurements
-improve EEG denoising using lightweight one-dimensional
-convolutional neural networks (CNNs). We compare three models:
-an EEG-only CNN, an early-fusion EEG+IMU CNN, and a Motion-Adaptive
-CNN that learns to weight motion features before fusion.
-Using synchronized PhysioNet EEG and accelerometer recordings,
-we evaluate reconstruction mean squared error (MSE), Pearson
-correlation, and model size. We also investigate hyperparameter
-choices and residual U-Net architectures. In the tested
-configurations, the EEG-only model achieves the strongest
-reconstruction performance, while adaptive fusion generally
-outperforms simple early fusion. These results suggest that
-additional motion measurements do not necessarily improve
-EEG denoising.
+Motion artifacts can obscure electroencephalography (EEG)
+recordings, particularly in wearable applications.
+We investigate whether accelerometer measurements improve
+EEG denoising using three lightweight one-dimensional
+convolutional neural networks (CNNs): EEG-only, EEG+IMU
+early fusion, and Motion-Adaptive fusion.
+Models are evaluated on PhysioNet recordings using mean
+squared error (MSE), Pearson correlation, and parameter
+count. We also examine convolutional hyperparameters,
+an additional feature gate, and residual U-Nets.
+Across the tested configurations, EEG-only generally
+achieves the lowest reconstruction error and highest
+correlation, while Motion-Adaptive fusion outperforms
+early fusion. Thus, incorporating motion measurements
+does not necessarily improve EEG denoising.
 \end{abstract}
 
 \section*{Attestation of Teamwork}
@@ -96,239 +95,175 @@ Here, you explain how each member in the group has contributed to the project.
 
 \section{Introduction}
 
-Electroencephalography (EEG) is a technology that measures
-electrical activity in the brain through sensors placed on
-the head. During wearable recordings, movement can disturb
-electrode contact and introduce voltage fluctuations that
-obscure the underlying EEG. Accelerometers are sensors that
-separately measure motion along with the EEG, potentially
-providing a denoising model with information about the
-disturbances. The goal is to suppress motion artifacts
-while preserving the EEG waveform during both low- and
-high-motion periods \citep{physionetmotion}.
+Movement can disturb electrode contact and introduce
+artifacts into electroencephalography (EEG) recordings.
+Accelerometers provide measurements of movement that may
+help distinguish these artifacts from underlying EEG
+activity. However, additional sensor inputs also increase
+model complexity and may not improve reconstruction.
 
-In this project, we aim to investigate whether a lightweight
-convolutional neural network (CNN) can reconstruct EEG more
-accurately by learning when to rely on accelerometer data.
-We start with a one-dimensional CNN that uses EEG alone,
-then compare it with an EEG+IMU model that takes EEG and
-accelerometer signals as inputs. The third model learns
-how much weight to give the accelerometer features before
-combining them with the EEG features. This comparison helps
-us determine whether motion measurements improve denoising
-and whether adaptive weighting provides a further benefit.
-We also report the number of trainable parameters for each
-model to compare their size, which matters for wearable
-devices with limited resources.
-
-To evaluate these models, we use synchronized EEG and
-accelerometer recordings and compare their reconstruction
-error and waveform similarity on held-out trials.
-We also investigate different convolution settings and
-test residual U-Net architectures as supplementary models.
-Our main focus remains lightweight CNNs for potential
-wearable applications.
+We compare three lightweight CNN denoisers: an EEG-only
+baseline, an EEG+IMU early-fusion model, and a
+Motion-Adaptive model that learns to weight motion
+features. Our objective is to determine whether
+accelerometer information improves reconstruction and
+whether adaptive fusion is preferable to direct
+concatenation. We evaluate reconstruction accuracy,
+waveform similarity, and model size, with supplementary
+hyperparameter and U-Net experiments.
 
 \section{Preliminaries and Problem Formulation}
 
 \subsection{Paired EEG and accelerometer recordings}
 
-We use the EEG subset of the PhysioNet
-\emph{Motion Artifact Contaminated fNIRS and EEG Data}
-collection \citep{physionetmotion}. Each of its 23 trials
-contains two nearby prefrontal EEG recordings originally
-sampled at \(2048\,\mathrm{Hz}\) and two triaxial
-accelerometers originally sampled at \(200\,\mathrm{Hz}\).
-One electrode was intermittently disturbed during recording.
-Based on which channel exhibited increased variance during
-motion, the experiment uses \texttt{eeg\_2} as the
-contaminated input and \texttt{eeg\_1} as the reference.
-The reference is a nearby recording that serves as a proxy
-for the artifact-free signal at the disturbed electrode.
+We use the PhysioNet \emph{Motion Artifact Contaminated
+fNIRS and EEG Data} collection \citep{physionetmotion}.
+Its 23 EEG trials contain two nearby prefrontal EEG
+channels, originally sampled at \(2048\,\mathrm{Hz}\),
+and two triaxial accelerometers, originally sampled
+at \(200\,\mathrm{Hz}\). We use \texttt{eeg\_2}
+as the contaminated input and \texttt{eeg\_1} as
+the reference. Because the electrodes occupy different
+locations, the reference is an approximation rather
+than artifact-free ground truth.
 
-We use the synchronized PhysioBank (WFDB) recordings,
-where the EEG and accelerometer signals were aligned
-using recorded trigger events. The accelerometer signals
-were resampled to the EEG sampling rate of
-\(2048\,\mathrm{Hz}\) in the provided records.
+We use synchronized PhysioBank (WFDB) recordings,
+in which EEG and accelerometer signals were aligned
+using trigger events. All channels are jointly
+downsampled to \(256\,\mathrm{Hz}\), and both EEG
+channels are high-pass filtered at \(0.5\,\mathrm{Hz}\).
+After trimming five seconds from each trial's
+beginning and end, we extract one-second windows
+with a \(0.25\)-second hop (75\% overlap).
 
-Our preprocessing pipeline jointly downsamples the EEG
-and six accelerometer channels to \(256\,\mathrm{Hz}\).
-Both EEG channels are high-pass filtered at
-\(0.5\,\mathrm{Hz}\).
-The updated preprocessing pipeline does not apply
-per-trial input normalization. The CNNs use BatchNorm
-in their hidden convolutional layers. The earlier
-multi-seed CNN experiment used per-trial normalization
-and is reported separately from the updated experiments.
+Trials 1--15 are used for training, 16--18 for
+validation, and 19--23 for testing. Splitting
+by trial prevents overlapping windows from
+crossing dataset boundaries.
 
-After trimming five seconds from each end of each trial,
-we extract one-second windows with a \(0.25\)-second hop,
-resulting in \(75\%\) overlap between consecutive windows.
-
-Complete trials are assigned to training (Trials 1--15),
-validation (Trials 16--18), and testing (Trials 19--23)
-before window generation. This prevents overlapping
-windows from crossing the dataset boundaries. However,
-trial-level separation does not establish independence
-between participants or recording sessions.
+The updated pipeline does not use per-trial input
+normalization. The earlier CNN multi-seed experiment
+used reference-dependent normalization; we report
+those results separately.
 
 \subsection{Supervised waveform reconstruction}
 
-For window \(i\), let \(x_i\in\mathbb{R}^{T}\) denote
-the contaminated EEG, \(m_i\in\mathbb{R}^{6\times T}\)
-the accelerometer measurements, and
-\(y_i\in\mathbb{R}^{T}\) the reference EEG, with
-\(T=256\) samples. The goal is to estimate a waveform
-\(\hat y_i\in\mathbb{R}^{T}\) on the same time grid.
-The EEG-only CNN predicts
-\(\hat y_i=f_\theta(x_i)\), while the sensor-assisted
-CNNs predict \(\hat y_i=f_\theta(x_i,m_i)\).
+For window \(i\), let \(x_i\in\mathbb{R}^{T}\)
+be contaminated EEG, \(m_i\in\mathbb{R}^{6\times T}\)
+the accelerometer data, and \(y_i\in\mathbb{R}^{T}\)
+the reference EEG, where \(T=256\).
+The EEG-only model predicts
+\(\hat y_i=f_\theta(x_i)\), whereas the
+sensor-assisted models predict
+\(\hat y_i=f_\theta(x_i,m_i)\).
 
-In the motion-adaptive model, separate encoders produce
-EEG features \(h_x=E_x(x_i)\) and motion features
-\(h_m=E_m(m_i)\). The decoder receives the weighted EEG
-features and gated motion features,
+For Motion-Adaptive fusion, separate encoders
+produce EEG features \(h_x=E_x(x_i)\) and
+motion features \(h_m=E_m(m_i)\).
+Reconstruction is given by
 \[
-  \hat y_i =
-  D\!\left(
-    [\,\alpha h_x,\,
-    \sigma(G(h_m))\odot h_m\,]
-  \right).
+\hat y_i =
+D\!\left(
+[\,\alpha h_x,\,
+\sigma(G(h_m))\odot h_m\,]
+\right),
 \]
-Here \(G\) is a learned convolution, \(\sigma\) is
-the sigmoid function, \(\odot\) denotes elementwise
-multiplication, and brackets denote channel-wise
-concatenation. The learned scalar \(\alpha\) weights
-the EEG features and is initialized to one.
-The motion gate varies across feature channels and
-time samples and is trained jointly with the
-reconstruction network.
+where \(G\) is a learned convolution,
+\(\sigma\) is sigmoid, \(\odot\) is elementwise
+multiplication, and brackets indicate
+channel-wise concatenation. The learned EEG
+coefficient \(\alpha\) is initialized to one.
 
-For \(N_{\mathrm{train}}\) training windows, each
-model minimizes mean squared error (MSE),
+All models minimize reconstruction MSE:
 \[
-  \mathcal{L}(\theta)=
-  \frac{1}{N_{\mathrm{train}}T}
-  \sum_{i=1}^{N_{\mathrm{train}}}
-  \sum_{t=1}^{T}
-  (\hat y_{i,t}-y_{i,t})^2.
+\mathcal{L}(\theta)=
+\frac{1}{N_{\mathrm{train}}T}
+\sum_{i=1}^{N_{\mathrm{train}}}
+\sum_{t=1}^{T}
+(\hat y_{i,t}-y_{i,t})^2.
 \]
-
-The implemented evaluation reports MSE and the mean
-of the per-window Pearson correlations with the
-reference. Evaluating the contaminated input directly,
-with \(\hat y_i=x_i\), provides a common baseline.
+We also report mean per-window Pearson
+correlation with the reference EEG.
+The contaminated input provides the
+no-denoising baseline.
 
 \section{Design}
 
 \subsection{Lightweight CNN architectures}
 
-We compare three one-dimensional CNNs. All three
-directly reconstruct the reference EEG waveform
-and use BatchNorm and ReLU in their hidden
-convolutional layers.
-
 \textbf{Model A: EEG-only CNN.}
-The baseline takes one contaminated EEG channel
-as input. It uses four convolutional layers,
-with three hidden layers and an output layer,
-to predict the denoised waveform. This model
-tests how well EEG artifacts can be removed
-without movement information.
+A four-layer one-dimensional CNN reconstructs
+the reference waveform directly from the
+contaminated EEG.
 
 \textbf{Model B: EEG+IMU CNN.}
-The early-fusion model concatenates the noisy
-EEG with six synchronized accelerometer channels
-along the input-channel dimension. The resulting
-seven-channel signal is processed by convolutional
-layers to reconstruct the EEG. This tests whether
-directly including movement measurements improves
-denoising.
+Early fusion concatenates the contaminated EEG
+and six accelerometer channels before convolution,
+forming a seven-channel input.
 
 \textbf{Model C: Motion-Adaptive CNN.}
-The proposed model uses separate EEG and IMU
-encoders. A learned sigmoid gate scales the
-motion features before they are concatenated
-with the EEG features. A learned scalar also
-weights the EEG branch. The fused features
-are processed by a convolutional decoder
-to reconstruct the EEG waveform.
+Separate EEG and IMU encoders extract features.
+A learned sigmoid gate weights the motion
+features, which are concatenated with
+scaled EEG features and passed to a decoder.
+
+These architectures directly predict denoised
+EEG. The updated CNN variants incorporate
+BatchNorm in their hidden convolutional layers.
+
 
 \subsection{Supplementary residual U-Nets}
 
-We also evaluate residual U-Net versions of
-the three models. These architectures use
-multiscale encoders, decoders, and skip
-connections. Unlike the lightweight CNNs,
-the U-Nets estimate an artifact signal
-\(\hat n_i\), which is subtracted from the
-contaminated EEG:
+We additionally compare EEG-only, early-fusion,
+and Motion-Adaptive residual U-Nets with
+multiscale encoders and skip connections.
+Unlike the lightweight CNNs, these models
+predict an artifact \(\hat n_i\), which is
+subtracted from the noisy EEG:
 \[
-    \hat n_i=f_\theta(x_i,m_i),
-    \qquad
-    \hat y_i=x_i-\hat n_i.
+\hat y_i=x_i-\hat n_i.
 \]
-The motion input is omitted for the EEG-only
-version. These supplementary experiments
-investigate whether using a more complex
-encoder-decoder design changes the observed
-performance ranking.
+These experiments test whether a more complex
+architecture changes the performance ranking.
 
 \section{Methodology}
 
-We implement the models using Python and
-PyTorch. The synchronized signals are divided
-into one-second windows and assigned to
-training, validation, and testing sets at
-the trial level, as described in Section 2.
+Models are implemented in PyTorch and trained
+using Adam with MSE loss. Validation MSE
+determines the best checkpoint for each run;
+the selected checkpoint is evaluated on
+held-out test trials.
 
+The historical lightweight CNN comparison
+uses three random seeds (0, 1, 2) and
+30 epochs per run. Results are summarized
+as mean \(\pm\) standard deviation over seeds.
 
-The models are optimized using the Adam optimizer
-with mean squared error (MSE) reconstruction loss.
+Using the updated preprocessing, we also
+search kernel sizes \(\{5,7\}\), strides
+\(\{1,2\}\), and dilations \(\{1,2\}\)
+for the two IMU-assisted CNNs.
+The EEG-only CNN retains its default
+configuration. This grid-search comparison
+uses one recorded run per configuration.
 
-The models are optimized using the Adam optimizer
-with mean squared error (MSE) reconstruction loss.
-Validation MSE is evaluated after each epoch, and
-the checkpoint with the lowest validation MSE
-is selected for evaluation on the held-out
-test trials.
+Finally, we evaluate matched residual U-Nets
+over three seeds and five epochs, using
+kernel size \(7\) and dilation \(1\).
 
-
-To examine the effect of random initialization
-and data shuffling, the main historical CNN
-experiment uses three random seeds and
-30 training epochs. We report the mean and
-standard deviation of test metrics across
-these runs.
-
-We also conduct a CNN hyperparameter search
-using kernel sizes \(5\) and \(7\), strides
-\(1\) and \(2\), and dilations \(1\) and \(2\).
-This produces eight configurations for each
-IMU-assisted CNN. Each configuration is
-selected using validation MSE. The EEG-only
-CNN retains its default configuration.
-
-As an additional architectural comparison,
-we train residual U-Nets with kernel size
-\(7\), dilation \(1\), five epochs, and
-three random seeds.
 
 \section{Numerical Experiments}
 
 \subsection{Lightweight CNN comparison}
 
-We first compare the three lightweight CNNs
-using the historical multi-seed experiment.
-This experiment used the earlier per-trial
-normalization procedure. Table
-\ref{tab:cnn_results} reports mean and
-standard deviation over three random seeds.
-
+Table~\ref{tab:cnn_results} reports the
+historical three-seed CNN experiment.
+The EEG-only CNN achieved the lowest MSE
+and highest correlation, followed by
+Motion-Adaptive and early fusion.
 
 \begin{table}[!htbp]
-\caption{Historical lightweight CNN results
+\caption{Historical CNN test results
 (mean $\pm$ standard deviation over three seeds).
 Lower MSE and higher correlation are better.}
 \label{tab:cnn_results}
@@ -340,15 +275,15 @@ Model & Test MSE & Correlation & Params. \\
 \midrule
 No denoising
 & 0.017190 & 0.7390 & -- \\
-EEG-only CNN
+EEG-only
 & \textbf{0.002256 $\pm$ 0.000120}
 & \textbf{0.7619 $\pm$ 0.0022}
 & 14,881 \\
-EEG+IMU CNN
+EEG+IMU
 & 0.002875 $\pm$ 0.000149
 & 0.7360 $\pm$ 0.0098
 & 16,225 \\
-Motion-Adaptive CNN
+Motion-Adaptive
 & 0.002521 $\pm$ 0.000089
 & 0.7496 $\pm$ 0.0004
 & 37,825 \\
@@ -356,43 +291,42 @@ Motion-Adaptive CNN
 \end{tabular}
 \end{table}
 
-
-All three CNNs reduced MSE substantially
-compared with the contaminated input.
-The EEG-only CNN achieved the lowest MSE
-and highest correlation among the trained
-models. Motion-Adaptive CNN performed
-better than early fusion, but neither
-IMU-assisted model outperformed EEG-only.
+Relative to the contaminated input, the three
+models reduced MSE by 86.9\%, 83.3\%, and
+85.3\%, respectively. However, early fusion
+slightly decreased correlation relative to
+the unprocessed input (0.736 versus 0.739).
+Thus, lower MSE does not necessarily imply
+better waveform similarity.
 
 
 
 \subsection{Hyperparameter and EEG-gate experiments}
 
-Using synchronized WFDB recordings without
-per-trial normalization, we performed a
-single-run CNN grid search with BatchNorm.
-The EEG-only CNN achieved test MSE
+In the updated single-run BatchNorm grid search,
+EEG-only achieved test MSE
 \(2.097\times10^{-5}\), compared with
 \(3.175\times10^{-4}\) for early fusion and
-\(2.771\times10^{-5}\) for Motion-Adaptive CNN.
+\(2.771\times10^{-5}\) for Motion-Adaptive.
+The corresponding correlations were
+0.722, 0.067, and 0.614, respectively,
+versus 0.739 without denoising.
 
 The selected early-fusion configuration
-used kernel size \(5\), stride \(1\), and
-dilation \(2\). The Motion-Adaptive model
-used kernel size \(7\), stride \(2\), and
-dilation \(1\). EEG-only retained its
-default configuration.
+used kernel size 5, stride 1, and dilation 2;
+Motion-Adaptive used kernel size 7, stride 2,
+and dilation 1. EEG-only retained its default
+settings. These single-run results again
+favored EEG-only in MSE, although all three
+correlations were below the unprocessed
+baseline.
 
-We additionally tested an optional
-time-varying EEG feature gate in the
-Motion-Adaptive CNN. In a separate
-single-seed experiment, this version
-achieved test MSE \(3.099\times10^{-5}\)
-and correlation \(0.619\). Because its
-selected hyperparameters differ from
-those of the standard adaptive model,
-this comparison does not isolate the
+An additional EEG feature gate in the
+Motion-Adaptive CNN achieved test MSE
+\(3.099\times10^{-5}\) and correlation
+0.619 in a separate single-seed experiment.
+Because its selected hyperparameters differed,
+the comparison does not isolate the
 effect of the additional gate.
 
 \subsection{Supplementary U-Net comparison}
@@ -444,85 +378,53 @@ converged architectures.
 
 \section{Discussion}
 
-The results indicate that adding
-accelerometer measurements does not
-automatically improve EEG denoising.
-Across the tested models, EEG-only
-achieved the strongest performance,
-while adaptive fusion generally
-performed better than simple early
-fusion. This suggests that the method
-used to combine the EEG and IMU
-features is important.
+Across the tested CNN and U-Net configurations,
+adding accelerometer information did not
+outperform EEG-only denoising. However,
+Motion-Adaptive consistently outperformed
+early fusion in the reported comparisons.
+This suggests that sensor-fusion design
+matters, although architectural differences
+prevent attributing the improvement solely
+to the gating mechanism.
 
-One possible explanation is that the
-EEG signal already contains sufficient
-information to suppress many artifacts
-in this dataset. Additional accelerometer
-features may increase model complexity
-without providing enough useful
-information for reconstruction.
-However, the current experiments do
-not establish why the IMU-assisted
-models underperformed.
+The historical CNN results require caution:
+their normalization used reference EEG
+statistics, which are unavailable during
+ordinary inference. Consequently, they
+are exploratory and their absolute MSE
+values should not be compared directly
+with the later unnormalized experiments.
 
-The reference EEG is recorded from
-a nearby electrode rather than being
-a perfectly artifact-free target.
-Furthermore, the dataset contains
-only 23 trials, and the results are
-averaged over windows that may contain
-little motion. Trial-level splitting
-prevents direct overlap between sets,
-but does not guarantee participant-level
-independence.
-
-The historical CNN experiment also
-used different normalization settings
-from the later experiments, so their
-absolute MSE values should not be
-directly compared. Finally, although
-we report model size through the
-number of trainable parameters,
-wearable deployment performance
-has not been established through
-latency or power measurements.
-
-
-The lightweight CNNs also differ in complexity.
-In the historical comparison, the EEG-only CNN
-contains 14,881 trainable parameters, compared
-with 16,225 for early fusion and 37,825 for
-Motion-Adaptive CNN. Thus, the EEG-only baseline
-achieves stronger reconstruction performance
-with fewer trainable parameters in this experiment.
+Further limitations include the small dataset,
+the use of a nearby electrode as an imperfect
+reference, and evaluation averaged over
+windows with potentially different artifact
+levels. Trial-level splitting prevents
+window overlap across sets but does not
+guarantee participant independence.
+The grid-search results use one run, while
+the U-Net comparison uses only five epochs.
+Finally, parameter count measures model
+size but does not establish real-time
+wearable performance.
 
 
 \section{Conclusions}
 
-We investigated whether accelerometer
-information improves EEG denoising
-using three lightweight CNN
-architectures. The EEG-only CNN
-achieved the best reconstruction
-performance among the tested models,
+We compared three lightweight CNNs for
+motion-artifact EEG denoising.
+EEG-only achieved the strongest overall
+performance in the reported experiments,
 while Motion-Adaptive fusion generally
-outperformed direct EEG+IMU fusion.
-
-Supplementary hyperparameter searches
-and residual U-Net experiments did
-not reverse the observed ranking
-under the tested conditions.
-These findings show that adding sensor
-information does not necessarily
-improve EEG reconstruction, and
-that fusion strategy matters.
-
-
-Future work could investigate why the EEG-only models
-outperform the IMU-assisted models in this dataset,
-including whether the availability and quality of
-motion information affect the learned fusion features.
+outperformed early fusion. Supplementary
+experiments showed similar rankings,
+but the limited data and training settings
+restrict generalization. The findings
+highlight that adding motion sensors
+does not guarantee improved denoising
+and that fusion design warrants
+further investigation.
 
 
 
