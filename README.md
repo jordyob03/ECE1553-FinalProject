@@ -34,7 +34,7 @@ for EEG motion artifact denoising (implemented in `src/models/`):
 All three lightweight CNNs directly predict the denoised EEG waveform.
 They use BatchNorm in their hidden convolutional layers by default.
 
-### Additional experiment: Residual U-Net architectures
+### Supplementary Experiment: Residual U-Net architectures
 
 We also evaluate residual U-Net versions of the three models to investigate
 whether more complex architectures improve denoising performance.
