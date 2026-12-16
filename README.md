@@ -215,31 +215,243 @@ Outputs in `results/`:
 Metrics are MSE and correlation against the clean channel (`eeg_1`), computed
 on EEG in the WFDB records' physical units.
 
+
 ## Results
 
-Historical results with per-trial input normalization. Test-set metrics, mean ± std over 3 seeds, 30 epochs per run (from
-`results_multiseed/`). Each model's checkpoint was chosen on the validation
-trials; the test trials were scored once.
+Our primary focus is to evaluate three lightweight 1D CNN models for EEG
+motion artifact denoising: EEG-only CNN (Model A), early-fusion EEG+IMU CNN
+(Model B), and Motion-Adaptive CNN (Model C).
 
-| Model | MSE | Correlation | Mean best epoch |
-|---|---|---|---|
-| No denoising | 0.0172 | 0.739 | – |
-| EEG-only CNN | 0.0023 ± 0.0001 | 0.762 ± 0.002 | 25.7 |
-| EEG + IMU CNN | 0.0029 ± 0.0001 | 0.736 ± 0.010 | 20.0 |
-| Motion-Adaptive CNN | 0.0025 ± 0.0001 | 0.750 ± 0.000 | 17.3 |
+We evaluate denoising performance using mean squared error (MSE) and
+Pearson correlation against the reference EEG (`eeg_1`). Lower MSE
+indicates smaller reconstruction error, while higher correlation
+indicates better waveform similarity.
 
-- All three models cut MSE by about 6-7x relative to the contaminated input.
-- The ranking (EEG-only best, then Motion-Adaptive, then EEG + IMU) is the same
-  on every seed, and the seed-to-seed spread is smaller than the gaps between
-  models.
-- Adding the accelerometer data has **not** improved denoising in this setup.
-  Gating the IMU features (Motion-Adaptive) works better than plain
-  concatenation, but neither beats EEG-only.
-- Correlation barely moves from the no-denoising value (0.74), so most of the
-  MSE gain comes from removing large motion bursts rather than improving
-  waveform shape.
+All experiments use a trial-level split, with the best model checkpoint
+selected using validation MSE. Final performance is evaluated on the
+held-out test trials.
 
-## Limitations
+### 1. Primary Experiment: Lightweight CNN Multi-Seed Comparison
 
-- Only 3 seeds, 3 validation and 5 test trials, so differences between models are noisy.
-- Metrics average over all windows, most of which contain no artifact.
+The original lightweight CNN experiment (`results_multiseed/`) trained
+all three models for 30 epochs across three random seeds. The results
+are reported as mean ± standard deviation over seeds.
+
+This experiment used the earlier per-trial input normalization procedure.
+Its MSE values are therefore not directly comparable with results from
+the updated unnormalized preprocessing pipeline.
+
+| Model | Test MSE ↓ | Correlation ↑ | Parameters | Mean best epoch |
+|---|---:|---:|---:|---:|
+| No denoising | 0.017190 | 0.7390 | — | — |
+| **EEG-only CNN** | **0.002256 ± 0.000120** | **0.7619 ± 0.0022** | 14,881 | 25.7 |
+| EEG + IMU CNN | 0.002875 ± 0.000149 | 0.7360 ± 0.0098 | 16,225 | 20.0 |
+| Motion-Adaptive CNN | 0.002521 ± 0.000089 | 0.7496 ± 0.0004 | 37,825 | 17.3 |
+
+All three CNNs substantially reduced MSE relative to the contaminated
+input. The EEG-only CNN achieved the lowest MSE and highest correlation
+among the trained models.
+
+The Motion-Adaptive CNN performed better than the early-fusion EEG+IMU
+CNN, but neither IMU-assisted model outperformed EEG-only.
+
+This ranking was consistent across all three recorded seeds, suggesting
+that the observed ordering was not caused by a single favorable
+random initialization.
+
+### 2. Lightweight CNN Hyperparameter Search with BatchNorm
+
+We conducted an additional experiment (`results_batchnorm_grid/`)
+using synchronized WFDB recordings, no per-trial input normalization,
+and BatchNorm in the hidden convolutional layers.
+
+To investigate whether convolution settings could improve the
+IMU-assisted models, we performed a grid search over:
+
+- Kernel size: 5 and 7
+- Convolution stride: 1 and 2
+- Dilation: 1 and 2
+
+Eight configurations were tested for each IMU-assisted CNN.
+The EEG-only CNN retained its default configuration.
+
+For each candidate, the best checkpoint was selected using validation
+MSE. This experiment contains one recorded run per configuration;
+therefore, no across-seed standard deviation is reported.
+
+| Model | Test MSE ↓ | Correlation ↑ | Parameters |
+|---|---:|---:|---:|
+| No denoising | 0.00012586 | **0.7390** | — |
+| **EEG-only CNN** | **0.00002097** | 0.7216 | 15,073 |
+| EEG + IMU CNN | 0.00031752 | 0.0669 | 11,809 |
+| Motion-Adaptive CNN | 0.00002771 | 0.6144 | 38,146 |
+
+The selected hyperparameters were:
+
+| Model | Kernel size | Stride | Dilation |
+|---|---:|---:|---:|
+| EEG-only CNN | Default (7) | Default (1) | Default (1) |
+| EEG + IMU CNN | 5 | 1 | 2 |
+| Motion-Adaptive CNN | 7 | 2 | 1 |
+
+The EEG-only CNN achieved the lowest test MSE among the trained models.
+The Motion-Adaptive CNN performed better than early fusion, but did
+not outperform EEG-only.
+
+The early-fusion model achieved a higher MSE than the unprocessed EEG.
+Although EEG-only and Motion-Adaptive CNNs reduced MSE, their
+correlations were lower than the unprocessed input's correlation.
+
+These findings indicate that reducing reconstruction error does not
+necessarily improve waveform similarity.
+
+This experiment provides additional evidence that the performance
+differences are not explained solely by the initially selected
+hyperparameters. However, the search was limited to eight configurations
+for the IMU-assisted models and did not use multiple random seeds.
+
+Most selected configurations reached their best validation MSE at
+the final training epoch (epoch 5), so further training could
+potentially change their performance.
+
+### 3. Additional Experiment: EEG Feature Gate
+
+We also investigated an optional EEG feature gate in the
+Motion-Adaptive CNN (`results_eeg_gate/`).
+
+The standard Motion-Adaptive CNN uses a learned sigmoid gate to
+control how much IMU information contributes to the reconstructed
+EEG. It also contains a learned scalar coefficient for EEG features.
+
+The optional EEG gate extends this design by applying an additional
+time-varying and channel-dependent sigmoid gate to EEG features.
+
+The experiment used one random seed and five training epochs, with
+a grid search over kernel size, stride, and dilation.
+
+The selected configuration was:
+
+- Kernel size: 5
+- Stride: 1
+- Dilation: 2
+- Best epoch: 5
+
+| Model | Test MSE ↓ | Correlation ↑ | Parameters |
+|---|---:|---:|---:|
+| Motion-Adaptive CNN with EEG gate | 0.00003099 | 0.6186 | 32,546 |
+
+For reference, the standard Motion-Adaptive CNN selected in the
+separate BatchNorm grid-search experiment achieved test MSE
+0.00002771 and correlation 0.6144.
+
+The EEG-gated version did not achieve a lower MSE in this comparison,
+although it achieved a slightly higher correlation.
+
+Because the two runs selected different hyperparameters and were
+not repeated across multiple seeds, this comparison does not isolate
+the effect of the EEG gate. A controlled experiment with matched
+hyperparameters would be needed to determine whether the additional
+gate is beneficial.
+
+### 4. Supplementary Experiment: Matched Residual U-Nets
+
+Although our primary focus is lightweight CNNs, we also tested
+residual U-Net architectures to investigate whether a more complex
+encoder-decoder design could improve IMU-assisted EEG denoising.
+
+Unlike the lightweight CNNs, which directly predict the denoised
+EEG waveform, the residual U-Nets estimate an artifact signal
+and subtract it from the contaminated input.
+
+We compared:
+
+1. EEG-only residual U-Net
+2. Early-fusion EEG+IMU residual U-Net
+3. Motion-Adaptive residual U-Net
+
+The experiment (`results_unet_multiseed/`) used three random seeds,
+five training epochs, kernel size 7, and dilation 1.
+
+Results are reported as mean ± standard deviation over seeds.
+
+| Model | Test MSE ↓ | Correlation ↑ | Parameters |
+|---|---:|---:|---:|
+| No denoising | 0.00012586 | 0.7390 | — |
+| **EEG-only U-Net** | **0.00001480 ± 0.00000033** | **0.7852 ± 0.0079** | 128,417 |
+| EEG + IMU U-Net | 0.00026501 ± 0.00018133 | 0.5619 ± 0.0257 | 129,089 |
+| Motion-Adaptive U-Net | 0.00001725 ± 0.00000010 | 0.7649 ± 0.0025 | 169,626 |
+
+The EEG-only U-Net achieved the lowest test MSE and highest correlation
+among the trained models.
+
+Motion-Adaptive U-Net performed close to EEG-only and substantially
+better than the early-fusion U-Net.
+
+The early-fusion U-Net showed large variability across seeds and
+a higher mean MSE than the contaminated input.
+
+These supplementary results suggest that adding IMU features does
+not automatically improve denoising, even with a more complex
+encoder-decoder architecture. However, the experiment used only
+five epochs, so the results should not be interpreted as a
+fully converged architecture comparison.
+
+The U-Net experiments support our analysis of feature fusion,
+while the main project remains focused on lightweight CNN models
+for potential wearable applications.
+
+### 5. Overall Findings
+
+Across the experiments, several patterns emerge:
+
+1. **EEG-only models consistently performed best among the trained
+   architectures in the reported comparisons.**
+
+2. **Motion-Adaptive fusion generally performed better than early
+   EEG+IMU fusion**, suggesting that the method used to incorporate
+   accelerometer information matters.
+
+3. **Additional IMU information did not consistently improve
+   denoising.** In some experiments, early fusion performed worse
+   than leaving the EEG unprocessed.
+
+4. **MSE and Pearson correlation do not always improve together.**
+   A model may reduce large signal errors without better preserving
+   the reference waveform's temporal pattern.
+
+5. **More complex architectures did not reverse the observed ranking
+   under the tested conditions.** However, this does not establish
+   that IMU information is generally unhelpful for EEG denoising.
+
+These results suggest that EEG alone may provide sufficient information
+for much of the denoising task in this dataset, while the usefulness
+of accelerometer information depends on the fusion approach and
+experimental conditions.
+
+## Limitations and Future Work
+
+- The dataset contains only 23 EEG trials, with 15 training,
+  3 validation, and 5 testing trials in the current split.
+- Trial-level splitting prevents direct overlap between training,
+  validation, and test windows. However, independence between
+  participants and recording sessions has not been established.
+- Consecutive windows overlap by 75% and are therefore strongly
+  correlated; they should not be treated as independent recordings.
+- The reference EEG is recorded from a nearby electrode and is
+  not a perfectly clean ground-truth signal.
+- The historical CNN experiment used different normalization
+  settings from the later experiments, so their MSE values
+  should not be directly compared.
+- Some supplementary experiments used only one seed and five
+  training epochs, limiting conclusions about convergence
+  and statistical reliability.
+- Evaluation averages metrics across all test windows, including
+  windows with little or no motion artifact. This may hide
+  performance differences during strong-motion periods.
+- Model parameter count provides an indication of model size,
+  but wearable-device suitability has not yet been verified
+  through inference latency, memory, or power measurements.
+
+Future work could include evaluating low-, medium-, and high-motion
+segments separately, testing robustness to EEG–IMU synchronization
+offsets, and measuring inference performance on wearable hardware.
