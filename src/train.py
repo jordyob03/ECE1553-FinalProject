@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, TensorDataset
 
 from .dataset import build_datasets
 from .evaluate import baseline, evaluate
@@ -149,7 +149,14 @@ def main():
                     help="Leave EEG in raw units (default: standardise by the clean channel's std)")
     ap.add_argument("--eeg-gate", action="store_true",
                     help="Enable the optional EEG feature gate in MotionAdaptiveCNN")
+    ap.add_argument("--normalize-unet-input", action="store_true",
+                    help="Train residual U-Nets with a fixed EEG scale fitted on noisy training windows")
     args = ap.parse_args()
+    if args.normalize_unet_input:
+        if args.model == "eeg_cnn" and not args.eeg_unet:
+            ap.error("Model A requires --eeg-unet with --normalize-unet-input")
+        if args.model != "eeg_cnn" and args.architecture != "unet":
+            ap.error("Models B and C require --architecture unet with --normalize-unet-input")
     if args.architecture == "unet" and args.model != "eeg_cnn" and any(s != 1 for s in args.strides):
         ap.error("U-Net uses fixed stride-2 downsampling between levels; use --strides 1")
     if args.eeg_gate and args.model not in (None, "motion_adaptive"):
@@ -165,14 +172,31 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     data = build_datasets(args.raw, args.n_test, args.val_trials,
-                          normalize=not args.raw_eeg)
+                          normalize=not (args.raw_eeg or args.normalize_unet_input))
     print(", ".join(f"{split} windows: {len(ds)}" for split, ds in data.items()))
     base_val, base_test = baseline(data["val"]), baseline(data["test"])
+    training_data = data
+    eeg_scale = 1.0
+    if args.normalize_unet_input:
+        eeg_scale = data["train"].tensors[0].std(correction=0).item()
+        if not np.isfinite(eeg_scale) or eeg_scale <= 0:
+            raise ValueError("Training EEG must have a finite, positive standard deviation")
+        training_data = {
+            split: TensorDataset(x / eeg_scale, imu, y / eeg_scale)
+            for split in ("train", "val")
+            for x, imu, y in (data[split].tensors,)
+        }
+        (out / "input_normalization.json").write_text(json.dumps({
+            "eeg_training_noisy_std": eeg_scale, "imu_standardized_per_trial": True,
+            "reported_mse_units": "raw EEG squared",
+        }, indent=2))
     grid = [
         dict(kernel_size=k, stride=s, dilation=d)
         for k, s, d in product(args.kernel_sizes, args.strides, args.dilations)
     ]
     models = {name: cls for name, cls in MODELS.items() if args.model in (None, name)}
+    if args.normalize_unet_input and not args.eeg_unet:
+        models.pop("eeg_cnn", None)
     rows = []
     history = {name: {} for name in models}
     scores = {name: [] for name in models}
@@ -188,16 +212,24 @@ def main():
             best_mse = float("inf")
             for config in candidates:
                 model, curve, mse, epoch = fit(
-                    cls, config, data, dev, args.epochs, args.lr,
+                    cls, config, training_data, dev, args.epochs, args.lr,
                     seed, f"seed {seed} {name} {config}",
                 )
+                if args.normalize_unet_input:
+                    mse *= eeg_scale ** 2
+                    for key in ("train_loss", "val_mse"):
+                        curve[key] = [value * eeg_scale ** 2 for value in curve[key]]
                 scores[name].append({"seed": seed, **config, "best_epoch": epoch,
                                      "val_mse": mse, "val_cc": curve["val_cc"][epoch - 1]})
                 if mse < best_mse:
                     best_mse, best_epoch = mse, epoch
                     best_model, best_config, history[name][seed] = model, config, curve
-            checkpoint = {"model_kwargs": {**best_config, "batch_norm": True},
-                          "normalize": not args.raw_eeg, "imu_standardized": True,
+            model_kwargs = {**best_config, "batch_norm": True}
+            if args.normalize_unet_input:
+                best_model.eeg_input_scale = eeg_scale
+                model_kwargs["eeg_input_scale"] = eeg_scale
+            checkpoint = {"model_kwargs": model_kwargs,
+                          "normalize": not (args.raw_eeg or args.normalize_unet_input), "imu_standardized": True,
                           "state_dict": best_model.state_dict()}
             torch.save(checkpoint, out / f"{name}_seed{seed}_best.pt")
             result = evaluate(best_model, data["test"], dev)

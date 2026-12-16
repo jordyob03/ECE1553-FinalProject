@@ -169,7 +169,16 @@ between levels (so `--strides` must stay 1). This command reproduces the matched
 comparison, with residual U-Nets for A, B, and C:
 
 ```bash
-python -m src.train --architecture unet --eeg-unet --kernel-sizes 7 --dilations 1 --epochs 5 --seeds 3 --out results_unet_multiseed
+python -m src.train --architecture unet --eeg-unet --raw-eeg --kernel-sizes 7 --dilations 1 --epochs 5 --seeds 3 --out results_unet_fixed_hparams_raw_eeg
+```
+
+The normalized-input rerun uses the same fixed configuration for A, B, and C.
+It scales both EEG input and training target by the noisy training EEG's
+standard deviation. IMU axes are already standardized per trial. Predictions
+are converted back to raw EEG units before scoring.
+
+```bash
+python -m src.train --architecture unet --eeg-unet --normalize-unet-input --kernel-sizes 7 --strides 1 --dilations 1 --epochs 5 --seeds 3 --out results_unet_fixed_hparams_normalized_inputs
 ```
 
 Use `--eeg-unet` to evaluate Model A with the same residual U-Net encoder and
@@ -371,8 +380,8 @@ We compared:
 2. Early-fusion EEG+IMU residual U-Net
 3. Motion-Adaptive residual U-Net
 
-The experiment (`results_unet_multiseed/`) used three random seeds,
-five training epochs, kernel size 7, and dilation 1.
+The [raw EEG comparison](results_unet_fixed_hparams_normalized_inputs/raw_eeg_comparison_metrics.csv) used three random seeds,
+five training epochs, and one fixed hyperparameter configuration with kernel size 7 and dilation 1. EEG was kept in raw units and IMU axes were standardized per trial.
 
 Results are reported as mean ± standard deviation over seeds.
 

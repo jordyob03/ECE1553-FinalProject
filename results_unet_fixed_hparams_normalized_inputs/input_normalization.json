@@ -1,0 +1,5 @@
+{
+  "eeg_training_noisy_std": 0.016305137425661087,
+  "imu_standardized_per_trial": true,
+  "reported_mse_units": "raw EEG squared"
+}

@@ -6,9 +6,10 @@ from .residual_unet import ArtifactDecoder, PyramidEncoder
 class EEGCNN(nn.Module):
     """Model A: EEG-only CNN or residual U-Net."""
 
-    def __init__(self, ch=32, batch_norm=True, unet=False):
+    def __init__(self, ch=32, batch_norm=True, unet=False, eeg_input_scale=1.0):
         super().__init__()
         self.unet = unet
+        self.eeg_input_scale = eeg_input_scale
         if unet:
             def conv(inputs, outputs, stride=1):
                 return nn.Conv1d(inputs, outputs, 7, stride=stride, padding=3)
@@ -30,5 +31,7 @@ class EEGCNN(nn.Module):
 
     def forward(self, eeg, imu=None):
         if self.unet:
-            return eeg - self.decoder(self.encoder(eeg))
+            if self.eeg_input_scale != 1.0:
+                eeg = eeg / self.eeg_input_scale
+            return (eeg - self.decoder(self.encoder(eeg))) * self.eeg_input_scale
         return self.net(eeg)

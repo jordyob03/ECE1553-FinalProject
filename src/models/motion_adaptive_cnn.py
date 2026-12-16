@@ -17,7 +17,7 @@ class MotionAdaptiveCNN(nn.Module):
     optionally together with a channel-wise, time-varying EEG gate."""
 
     def __init__(self, imu_ch=6, ch=32, kernel_size=7, stride=1, dilation=1,
-                 batch_norm=True, eeg_gate=False, unet=False):
+                 batch_norm=True, eeg_gate=False, unet=False, eeg_input_scale=1.0):
         super().__init__()
         padding = dilation * (kernel_size - 1) // 2
 
@@ -30,6 +30,7 @@ class MotionAdaptiveCNN(nn.Module):
 
         self.stride = stride
         self.eeg_coefficient = nn.Parameter(torch.ones(()))
+        self.eeg_input_scale = eeg_input_scale
         self.unet = unet
         if unet:
             if stride != 1:
@@ -52,6 +53,8 @@ class MotionAdaptiveCNN(nn.Module):
         self.eeg_gate = nn.Sequential(conv(ch, ch), nn.Sigmoid()) if eeg_gate else None
 
     def forward(self, eeg, imu):
+        if self.unet and self.eeg_input_scale != 1.0:
+            eeg = eeg / self.eeg_input_scale
         fe, fm = self.eeg_enc(eeg), self.imu_enc(imu)
         if self.unet:
             fused = []
@@ -60,7 +63,7 @@ class MotionAdaptiveCNN(nn.Module):
                     eeg_level = eeg_level * self.eeg_gate[i](eeg_level)
                 fused.append(fuse(torch.cat([self.eeg_coefficient * eeg_level,
                                              gate(imu_level) * imu_level], dim=1)))
-            return eeg - self.dec(fused)
+            return (eeg - self.dec(fused)) * self.eeg_input_scale
         if self.eeg_gate is not None:
             fe = self.eeg_gate(fe) * fe
         output = self.dec(torch.cat([self.eeg_coefficient * fe, self.gate(fm) * fm], dim=1))

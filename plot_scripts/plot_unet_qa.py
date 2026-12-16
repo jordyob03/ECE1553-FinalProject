@@ -13,7 +13,7 @@ from matplotlib.ticker import FixedLocator, FuncFormatter
 
 ROOT = Path(__file__).resolve().parents[1]
 
-DATA_PATH = ROOT / "results_unet_multiseed" / "metrics.csv"
+DATA_PATH = ROOT / "results_unet_fixed_hparams_normalized_inputs" / "raw_eeg_comparison_metrics.csv"
 
 OUTPUT_DIR = ROOT / "presentation_figures"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -360,7 +360,7 @@ fig.text(
     0.5,
     0.105,
     "Held-out test trials | 3 seeds | "
-    "5 training epochs | Matched residual U-Net variants",
+    "5 epochs | Fixed hyperparameters (kernel 7, dilation 1)",
     ha="center",
     va="center",
     fontsize=12,
