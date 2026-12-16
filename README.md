@@ -38,17 +38,41 @@ accelerometers. PhysioNet aligned the channels using the recorded trigger
 edges and resampled the accelerometer signals to the EEG rate of 2048 Hz.
 The loader uses EEG2 as the noisy input and EEG1 as the reference.
 
+
 ### Preprocessing
 
-EEG and accelerometer signals are jointly downsampled to 256 Hz.
-EEG is high-passed at 0.5 Hz. Training uses EEG and accelerometer readings
-without per-trial input normalization. All three models use BatchNorm after
-their hidden feature convolutions. The Motion-Adaptive CNN learns a scalar
-EEG feature coefficient, initialized to 1, alongside its IMU gate.
-5 s are trimmed from each end of a trial (filter transients). Trials are cut
-into 1 s windows with a 0.25 s hop. Trials are split into train (1-15),
-validation (16-18) and test (19-23). The split is by whole trial, so no window
-overlap leaks between sets.
+EEG and accelerometer signals are loaded from the synchronized PhysioBank
+(WFDB) recordings. PhysioNet aligned the signals using recorded trigger
+events and resampled the accelerometer channels to the EEG sampling
+frequency of 2048 Hz.
+
+EEG and accelerometer signals are then jointly downsampled to 256 Hz.
+EEG is high-pass filtered at 0.5 Hz to reduce baseline drift.
+Training uses EEG and accelerometer readings without per-trial input
+normalization (the default setting). All three models use BatchNorm
+after their hidden feature convolutions.
+
+The Motion-Adaptive CNN learns a scalar EEG feature coefficient,
+initialized to 1, alongside its IMU gate.
+
+Five seconds are trimmed from each end of each trial to remove
+filtering transients. Each trial is divided into 1-second windows
+containing 256 samples, with a 0.25-second hop (75% overlap).
+
+To prevent overlapping windows from leaking between datasets,
+complete trials are assigned to training, validation, and testing
+sets before window generation:
+
+| Dataset | Trials | Purpose |
+|---|---|---|
+| Training | 1–15 | Optimize model parameters |
+| Validation | 16–18 | Select hyperparameters and the best checkpoint |
+| Testing | 19–23 | Evaluate the final selected model |
+
+This trial-level split prevents overlapping windows from being
+shared across the three datasets. However, it does not necessarily
+guarantee participant-level independence.
+
 
 ## Technologies
 
