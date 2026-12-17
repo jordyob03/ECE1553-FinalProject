@@ -1,0 +1,13 @@
+experiment,model,seed,median_batch1_cpu_ms
+standardized,eeg_cnn,0,0.0771665
+grid,eeg_cnn,0,0.2317295
+grid,eeg_cnn,1,0.2321875
+grid,eeg_cnn,2,0.231416
+standardized,eeg_imu_cnn,0,0.079584
+grid,eeg_imu_cnn,0,0.239834
+grid,eeg_imu_cnn,1,0.2377085
+grid,eeg_imu_cnn,2,0.2415
+standardized,motion_adaptive,0,0.15431250000000002
+grid,motion_adaptive,0,0.462146
+grid,motion_adaptive,1,0.45906250000000004
+grid,motion_adaptive,2,0.465771

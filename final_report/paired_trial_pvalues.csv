@@ -1,0 +1,19 @@
+setting,metric,comparison,mean_difference,p_raw,p_holm
+standardized,mse,A vs B,0.009999999999999998,0.625,0.875
+standardized,mse,A vs C,0.019399999999999994,0.4375,0.875
+standardized,mse,B vs C,0.009399999999999997,0.1875,0.5625
+standardized,pearson_r,A vs B,-0.0014000000000000013,0.9375,1.0
+standardized,pearson_r,A vs C,-0.006800000000000006,0.5625,1.0
+standardized,pearson_r,B vs C,-0.005400000000000005,0.5,1.0
+grid,mse,A vs B,0.01594050306689913,0.4375,0.4375
+grid,mse,A vs C,0.02691976757874684,0.125,0.375
+grid,mse,B vs C,0.010979264511847709,0.125,0.375
+grid,pearson_r,A vs B,-0.0068694814440245725,0.5,0.5
+grid,pearson_r,A vs C,-0.014429304603165915,0.125,0.375
+grid,pearson_r,B vs C,-0.007559823159141344,0.125,0.375
+unet,mse,A vs B,-0.007323442219803122,0.625,0.625
+unet,mse,A vs C,-0.03405388125225497,0.0625,0.1875
+unet,mse,B vs C,-0.02673043903245185,0.125,0.25
+unet,pearson_r,A vs B,0.004751488588232933,0.625,0.625
+unet,pearson_r,A vs C,0.022599426575439296,0.0625,0.1875
+unet,pearson_r,B vs C,0.017847937987206363,0.125,0.25

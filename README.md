@@ -364,6 +364,45 @@ the effect of the EEG gate. A controlled experiment with matched
 hyperparameters would be needed to determine whether the additional
 gate is beneficial.
 
+### Matched CNN grid search with normalized inputs
+
+A, B, and C each screen kernel sizes 5 and 7, strides 1 and 2, and
+dilations 1 and 2. Each configuration uses BatchNorm and 128 batches
+per seed (0, 1, 2). The lowest mean validation MSE selects one
+configuration per model. Each selected configuration is retrained for
+five full epochs per seed. EEG uses a scale fitted on noisy training EEG,
+and the IMU is standardized per axis and trial.
+
+| Model | Kernel, stride, dilation | Held-out MSE (×10⁻⁵) ↓ | Pearson r ↑ |
+|---|---|---:|---:|
+| No denoising | — | 12.586 | 0.7390 |
+| A (EEG-only) | 7, 1, 2 | 1.488 ± 0.014 | 0.7897 ± 0.0028 |
+| B (Early fusion) | 7, 1, 1 | 1.495 ± 0.020 | 0.7834 ± 0.0026 |
+| C (Motion-Adaptive) | 7, 1, 1 | 1.444 ± 0.016 | 0.7892 ± 0.0031 |
+
+The [results directory](results_cnn_multiseed_grid_normalized_inputs/) contains
+validation scores for every candidate and held-out scores for the selected
+models. Held-out MSE is in raw EEG units.
+
+```bash
+python -m src.run_cnn_multiseed_grid
+```
+
+### Matched CNN grid search with per-trial EEG normalization
+
+The rerun uses the same grid, three seeds, and training budgets. Both EEG
+channels are divided by each trial's reference EEG standard deviation.
+MSE is reported on the normalized EEG scale.
+
+| Model | Kernel, stride, dilation | Normalized test MSE ↓ | Pearson r ↑ |
+|---|---|---:|---:|
+| No denoising | -- | 3.861595 | 0.7390 |
+| A (EEG-only) | 7, 1, 2 | 0.447530 ± 0.002774 | 0.7874 ± 0.0020 |
+| B (Early fusion) | 7, 1, 2 | 0.431324 ± 0.001500 | 0.7885 ± 0.0016 |
+| C (Motion-Adaptive) | 7, 1, 2 | 0.420500 ± 0.003643 | 0.7930 ± 0.0031 |
+
+[Per-trial EEG normalization results](results_cnn_multiseed_grid_per_trial_eeg_normalization/)
+
 ### 4. Supplementary Experiment: Matched Residual U-Nets
 
 Although our primary focus is lightweight CNNs, we also tested
@@ -433,8 +472,8 @@ for potential wearable applications.
 
 Across the experiments, several patterns emerge:
 
-1. **EEG-only models consistently performed best among the trained
-   architectures in the reported comparisons.**
+1. **The matched normalized-input CNN grid favored Motion-Adaptive in MSE
+   and EEG-only in correlation.**
 
 2. **Motion-Adaptive fusion generally performed better than early
    EEG+IMU fusion**, suggesting that the method used to incorporate

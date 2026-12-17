@@ -1,0 +1,28 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "screen_batches_per_run": 128,
+  "final_epochs": 5,
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "kernel_sizes": [
+    5,
+    7
+  ],
+  "strides": [
+    1,
+    2
+  ],
+  "dilations": [
+    1,
+    2
+  ],
+  "batch_norm": true,
+  "eeg_normalization": "per-trial reference EEG std",
+  "imu_standardization": "per axis and trial",
+  "model_selection": "minimum mean validation MSE over the three screening seeds",
+  "reported_mse_units": "normalized EEG squared"
+}

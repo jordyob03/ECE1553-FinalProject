@@ -1,0 +1,4 @@
+model,kernel_size,stride,dilation
+eeg_cnn,7,1,2
+eeg_imu_cnn,7,1,2
+motion_adaptive,7,1,2

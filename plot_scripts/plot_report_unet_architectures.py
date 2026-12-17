@@ -119,6 +119,7 @@ def draw(name, title, params, render):
             r"$\hat{a}$ is the artifact in normalized units.",
             fontsize=8.1, color=INK)
     fig.savefig(OUTPUT / f"{name}.pdf", metadata={"Title": title})
+    fig.savefig(OUTPUT / f"{name}.png", dpi=300)
     plt.close(fig)
 
 

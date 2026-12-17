@@ -53,7 +53,7 @@ class MotionAdaptiveCNN(nn.Module):
         self.eeg_gate = nn.Sequential(conv(ch, ch), nn.Sigmoid()) if eeg_gate else None
 
     def forward(self, eeg, imu):
-        if self.unet and self.eeg_input_scale != 1.0:
+        if self.eeg_input_scale != 1.0:
             eeg = eeg / self.eeg_input_scale
         fe, fm = self.eeg_enc(eeg), self.imu_enc(imu)
         if self.unet:
@@ -70,4 +70,4 @@ class MotionAdaptiveCNN(nn.Module):
         if self.stride != 1:
             output = interpolate(output, scale_factor=self.stride, mode="linear",
                                  align_corners=False)[..., :eeg.size(-1)]
-        return output
+        return output * self.eeg_input_scale

@@ -12,14 +12,26 @@
 \usepackage[T1]{fontenc}    % use 8-bit T1 fonts
 \usepackage{hyperref}       % hyperlinks
 \usepackage{url}            % simple URL typesetting
+\usepackage{graphicx}
 \usepackage{booktabs}       % professional-quality tables
+\usepackage{array}          % ragged-right table columns
+\usepackage{placeins}       % \FloatBarrier
 \usepackage{amsfonts}       % blackboard math symbols
+\usepackage{amsmath}        % \text, equation environments
 \usepackage{nicefrac}       % compact symbols for 1/2, etc.
 \usepackage{microtype}      % microtypography
 \usepackage{xcolor}         % colors
 
-
-\title{Project Title}
+\usepackage{svg}
+% Use the local latexmk export when present, otherwise let svg use Inkscape.
+\newcommand{\reportsvg}[1]{%
+  \IfFileExists{#1_svg-raw.pdf}{%
+    \includesvg[width=\linewidth,inkscape=false,inkscapelatex=false,inkscapepath=svgdir]{#1.svg}%
+  }{%
+    \includesvg[width=\linewidth,inkscapelatex=false]{#1.svg}%
+  }%
+}
+\title{Does Motion Sensing Help? Accelerometer-Assisted EEG Denoising\\ with Lightweight CNNs}
 
 
 % The \author macro works with any number of authors. There are two commands
@@ -38,12 +50,12 @@
   \texttt{email} \\
   % more authors
   \And
-  Name\\
+  Jordyn O'Brien\\
   Department of ECE\\
   University of Toronto\\
-  \texttt{email} \\
+  \texttt{jordyn.obrien@mail.utoronto.ca} \\
     \And
-  Chia-Jui(Erica) Yu\\
+  Chia-Jui (Erica) Yu\\
   Department of ECE\\
   University of Toronto\\
   \texttt{ericajui.yu@mail.utoronto.ca} \\
@@ -64,6 +76,13 @@
   % \texttt{email} \\
 }
 
+\usepackage[normalem]{ulem}
+% Set \showreviewfalse to hide revision marks.
+\newif\ifshowreview
+\showreviewtrue
+\newcommand{\review}[1]{\ifshowreview\textcolor{blue!65!black}{#1}\else#1\fi}
+\newcommand{\st}[1]{\ifshowreview\textcolor{red!65!black}{\sout{#1}}\fi}
+
 \begin{document}
 
 
@@ -79,354 +98,324 @@ convolutional neural networks (CNNs): EEG-only, EEG+IMU
 early fusion, and Motion-Adaptive fusion.
 Models are evaluated on PhysioNet recordings using mean
 squared error (MSE), Pearson correlation, and parameter
-count. We also examine convolutional hyperparameters,
-an additional feature gate, and residual U-Nets.
-Across the tested configurations, EEG-only generally
-achieves the lowest reconstruction error and highest
-correlation, while Motion-Adaptive fusion outperforms
-early fusion. Thus, incorporating motion measurements
-does not necessarily improve EEG denoising.
+count, in a single-seed comparison and a three-seed
+hyperparameter grid search.
+All models remove about 88--89\% of the reconstruction
+error of the contaminated input. Motion-Adaptive fusion
+attains the lowest test MSE in both experiments (4--6\%
+below EEG-only) and, after tuning, also the highest
+correlation. Thus, adaptively fused motion measurements
+yield consistent but small gains in EEG denoising.
+
 \end{abstract}
 
 \section*{Attestation of Teamwork}
-Here, you explain how each member in the group has contributed to the project. 
+All team members contributed to the creation of the presentation slides and the writing of this report. Everyone was responsible for setting up the training and testing environment on their own devices. Individual technical contributions are stated below:
+
+\paragraph{Tang} Configured and ran UNet training for each method for comparison.
+\paragraph{O'Brien} Configured and ran training for the three neural networks.
+\paragraph{Yu} Ran experiments and collected results. Generated graphs and plots of results.
 
 
 
 \section{Introduction}
 
-Movement can disturb electrode contact and introduce
-artifacts into electroencephalography (EEG) recordings.
-Accelerometers provide measurements of movement that may
-help distinguish these artifacts from underlying EEG
-activity. However, additional sensor inputs also increase
-model complexity and may not improve reconstruction.
-
-We compare three lightweight CNN denoisers: an EEG-only
-baseline, an EEG+IMU early-fusion model, and a
-Motion-Adaptive model that learns to weight motion
-features. Our objective is to determine whether
-accelerometer information improves reconstruction and
-whether adaptive fusion is preferable to direct
-concatenation. We evaluate reconstruction accuracy,
-waveform similarity, and model size, with supplementary
-hyperparameter and U-Net experiments.
+Movement can disturb electrode contact and introduce \review{EEG} artifacts \st{into electroencephalography (EEG)} \citep{sweeney2012review} . Accelerometers \st{provide measurements of movement that} may help distinguish these artifacts from underlying EEG activity \citep{beach2021imu} . We compare three lightweight CNN denoisers: an EEG-only baseline, an EEG+IMU early-fusion model, and a Motion-Adaptive \st{model that learns} \review{CNNs} to \st{weight} \review{test whether} motion \st{features. Our objective is to determine whether accelerometer information improves denoising} \review{input helps} and whether adaptive \st{fusion is preferable to direct} \review{weighting improves on} concatenation. We \st{evaluate denoising accuracy,} \review{assess reconstruction,} waveform similarity, and model size, as well as the inference latencies, and \review{use a grid search to} test \st{the robustness of the comparison with a hyperparameter grid search.} \review{robustness.}
 
 \section{Preliminaries and Problem Formulation}
 
-\subsection{Paired EEG and accelerometer recordings}
+\subsection{Dataset}
 
-We use the PhysioNet \emph{Motion Artifact Contaminated
-fNIRS and EEG Data} collection \citep{physionetmotion}.
-Its 23 EEG trials contain two nearby prefrontal EEG
-channels, originally sampled at \(2048\,\mathrm{Hz}\),
-and two triaxial accelerometers, originally sampled
-at \(200\,\mathrm{Hz}\). We use \texttt{eeg\_2}
-as the contaminated input and \texttt{eeg\_1} as
-the reference. Because the electrodes occupy different
-locations, the reference is an approximation rather
-than artifact-free ground truth.
+\st{We use the PhysioNet} \review{PhysioNet's} \emph{Motion Artifact Contaminated fNIRS and EEG Data} \st{collection} \review{contains 23 trials of about nine minutes each} \citep{physionetmotion,sweeney2012validating} . \st{Its 23 trials (about nine minutes each) contain two} \review{Two} nearby prefrontal EEG \st{channels, originally} \review{channels were} sampled at \st{\mbox{\(2048\,\mathrm{Hz}\)} ,} \review{2048 Hz} and two triaxial \st{accelerometers, originally sampled} \review{accelerometers} at \st{\mbox{\(200\,\mathrm{Hz}\)} , giving six motion channels.} \review{200 Hz.} We use \texttt{eeg\_2} as \st{the contaminated} input and \texttt{eeg\_1} as the \review{reference, which approximates} clean \st{reference. Because the electrodes occupy} \review{EEG at a} different \st{locations, the reference is an approximation rather than artifact-free ground truth.} \review{electrode site.}
 
-We use synchronized PhysioBank (WFDB) recordings,
-in which EEG and accelerometer signals were aligned
-using trigger events. All channels are jointly
-downsampled to \(256\,\mathrm{Hz}\), and both EEG
-channels are high-pass filtered at \(0.5\,\mathrm{Hz}\).
-After trimming five seconds from each trial's
-beginning and end, we extract one-second windows
-with a \(0.25\)-second hop (75\% overlap).
+\subsection{Signal model and task}
 
-Trials 1--15 are used for training, 16--18 for
-validation, and 19--23 for testing. Splitting
-by trial prevents overlapping windows from
-crossing dataset boundaries.
+We model the contaminated recording as the sum of the underlying brain signal
+and a motion artifact,
 
-The updated pipeline does not use per-trial input
-normalization. The earlier CNN multi-seed experiment
-used reference-dependent normalization; we report
-those results separately.
+\begin{equation}
+x(t) = s(t) + n(t),
+\end{equation}
+where \(x\) is the measured (noisy) EEG, \(s\) is the clean EEG, and \(n\) is
+the motion-induced noise. Denoising means estimating \(s\) from \(x\), and
+optionally from the accelerometer signal \(m\), which is correlated with
+\(n\) but not with \(s\) \citep{beach2021imu}. The reference channel \(y\approx s\) serves as the
+training target.
 
-\subsection{Supervised waveform reconstruction}
+Operating on windows of \(T=256\) samples, let \(x_i\in\mathbb{R}^{T}\) be
+contaminated EEG, \(m_i\in\mathbb{R}^{6\times T}\) the accelerometer data, and
+\(y_i\in\mathbb{R}^{T}\) the reference. The EEG-only model predicts
+\(\hat y_i=f_\theta(x_i)\), whereas the sensor-assisted models predict
+\(\hat y_i=f_\theta(x_i,m_i)\). All models minimize reconstruction MSE,
 
-For window \(i\), let \(x_i\in\mathbb{R}^{T}\)
-be contaminated EEG, \(m_i\in\mathbb{R}^{6\times T}\)
-the accelerometer data, and \(y_i\in\mathbb{R}^{T}\)
-the reference EEG, where \(T=256\).
-The EEG-only model predicts
-\(\hat y_i=f_\theta(x_i)\), whereas the
-sensor-assisted models predict
-\(\hat y_i=f_\theta(x_i,m_i)\).
-
-For Motion-Adaptive fusion, separate encoders
-produce EEG features \(h_x=E_x(x_i)\) and
-motion features \(h_m=E_m(m_i)\).
-Reconstruction is given by
-\[
-\hat y_i =
-D\!\left(
-[\,\alpha h_x,\,
-\sigma(G(h_m))\odot h_m\,]
-\right),
-\]
-where \(G\) is a learned convolution,
-\(\sigma\) is sigmoid, \(\odot\) is elementwise
-multiplication, and brackets indicate
-channel-wise concatenation. The learned EEG
-coefficient \(\alpha\) is initialized to one.
-
-All models minimize reconstruction MSE:
-\[
+\begin{equation}
+\label{eq:loss}
 \mathcal{L}(\theta)=
 \frac{1}{N_{\mathrm{train}}T}
-\sum_{i=1}^{N_{\mathrm{train}}}
-\sum_{t=1}^{T}
-(\hat y_{i,t}-y_{i,t})^2.
-\]
-We also report mean per-window Pearson
-correlation with the reference EEG.
-The contaminated input provides the
-no-denoising baseline.
+\sum_{i=1}^{N_{\mathrm{train}}}\sum_{t=1}^{T}
+(\hat y_{i,t}-y_{i,t})^2 .
+\end{equation}
+
+\subsection{Preprocessing and data splits}
+
+We use the synchronized PhysioBank (WFDB) recordings, in which EEG and
+accelerometer signals were aligned using trigger events. All channels are
+jointly downsampled to \(256\,\mathrm{Hz}\), and both EEG channels are
+high-pass filtered at \(0.5\,\mathrm{Hz}\). Each accelerometer axis is
+z-scored within each trial, which removes large trial-specific gravity and
+orientation offsets. Within each trial, both EEG channels are divided by the
+standard deviation of the clean reference channel, so MSE is relative to the
+power of the clean EEG. This scaling uses reference statistics that would be
+unavailable at inference.
+
+After trimming five seconds from each trial's beginning and end, we extract
+one-second windows with a \(0.25\)-second hop (75\% overlap). Trials 1--15 are
+used for training, 16--18 for validation, and 19--23 for testing; splitting by
+trial before windowing prevents overlapping windows from crossing set
+boundaries. This yields 30{,}077, 6{,}351 and 10{,}585 windows respectively.
+Because of the overlap, these counts exceed the number of unique samples.
 
 \section{Design}
 
 \subsection{Lightweight CNN architectures}
 
-\textbf{Model A: EEG-only CNN.}
-A four-layer one-dimensional CNN reconstructs
-the reference waveform directly from the
-contaminated EEG.
+All convolutions use kernel size 7 with ``same'' padding, so every layer
+preserves the 256-sample window length, and hidden layers use 32 channels with
+BatchNorm and ReLU. These models directly predict the denoised EEG. Diagrams of
+all three architectures are given in Appendix~A
+(Figures~\ref{fig:m1}--\ref{fig:m3}).
 
-\textbf{Model B: EEG+IMU CNN.}
-Early fusion concatenates the contaminated EEG
-and six accelerometer channels before convolution,
-forming a seven-channel input.
+\textbf{Model A: EEG-only CNN (15{,}073 parameters).} Three
+Conv1d--BatchNorm--ReLU blocks followed by a final convolution to one channel
+reconstruct the reference waveform from the contaminated EEG alone.
 
-\textbf{Model C: Motion-Adaptive CNN.}
-Separate EEG and IMU encoders extract features.
-A learned sigmoid gate weights the motion
-features, which are concatenated with
-scaled EEG features and passed to a decoder.
+\textbf{Model B: EEG+IMU CNN (16{,}417 parameters).} Early fusion concatenates
+the contaminated EEG and six accelerometer channels into a seven-channel
+input. The network is identical to Model A except for the first layer.
 
-These architectures directly predict denoised
-EEG. The updated CNN variants incorporate
-BatchNorm in their hidden convolutional layers.
+\textbf{Model C: Motion-Adaptive CNN (38{,}146 parameters).} Separate EEG and IMU encoders, each two
+Conv1d--BatchNorm--ReLU blocks, produce EEG features \(h_x=E_x(x_i)\) and
+motion features \(h_m=E_m(m_i)\). A learned convolution \(G\) followed by a
+sigmoid gates the motion features, which are concatenated with the scaled EEG
+features and passed to a two-convolution decoder \(D\):
 
+\begin{equation}
+\hat y_i = D\!\left(\left[\,\alpha h_x,\;
+\sigma(G(h_m))\odot h_m\,\right]\right),
+\end{equation}
+where \(\sigma\) is the sigmoid, \(\odot\) is elementwise multiplication,
+brackets denote channel-wise concatenation, and the learned EEG coefficient
+\(\alpha\) is initialized to one.
 
-\subsection{Supplementary residual U-Nets}
+\subsection{Supplementary residual U-Net study}
 
-We additionally compare EEG-only, early-fusion,
-and Motion-Adaptive residual U-Nets with
-multiscale encoders and skip connections.
-Unlike the lightweight CNNs, these models
-predict an artifact \(\hat n_i\), which is
-subtracted from the noisy EEG:
-\[
-\hat y_i=x_i-\hat n_i.
-\]
-These experiments test whether a more complex
-architecture changes the performance ranking.
+To test whether a larger architecture changes the comparison, we also trained
+residual U-Net~\cite{ronneberger2015unet} versions of the three models, which predict the motion artifact
+and subtract it from the noisy EEG. Their architectures, training protocol and
+results are reported in Appendix~B.
 
 \section{Methodology}
+\label{sec:method}
 
-Models are implemented in PyTorch and trained
-using Adam with MSE loss. Validation MSE
-determines the best checkpoint for each run;
-the selected checkpoint is evaluated on
-held-out test trials.
+\subsection{Training procedure}
 
-The historical lightweight CNN comparison
-uses three random seeds (0, 1, 2) and
-30 epochs per run. Results are summarized
-as mean \(\pm\) standard deviation over seeds.
+All models are implemented in PyTorch and trained with the Adam optimizer
+(learning rate \(10^{-3}\)) on mini-batches of 64 windows, minimizing the MSE
+of Eq.~\eqref{eq:loss} on the scaled EEG, with training windows reshuffled every
+epoch. After each epoch we compute
+the MSE and correlation on the validation trials and keep the checkpoint with
+the lowest validation MSE; this checkpoint is evaluated once on the test
+trials. A random seed fixes both the weight initialization and the order of
+the training batches, so different seeds give independent training runs on
+the same data split.
 
-Using the updated preprocessing, we also
-search kernel sizes \(\{5,7\}\), strides
-\(\{1,2\}\), and dilations \(\{1,2\}\)
-for the two IMU-assisted CNNs.
-The EEG-only CNN retains its default
-configuration. This grid-search comparison
-uses one recorded run per configuration.
+\subsection{Experimental protocols}
 
-Finally, we evaluate matched residual U-Nets
-over three seeds and five epochs, using
-kernel size \(7\) and dilation \(1\).
+We run two experiments with the lightweight CNNs.
 
+\textbf{(1) Single-seed CNN comparison.} All three CNNs share an identical,
+untuned configuration (kernel size 7, stride 1, dilation 1) and are each
+trained once (seed 0) for 30 epochs, isolating the effect of the input and
+fusion design.
+
+\textbf{(2) Matched CNN grid search.} To check whether the comparison depends on
+the convolution settings, each CNN is tuned over the same eight
+configurations: kernel size \(\{5,7\}\), stride \(\{1,2\}\) and dilation
+\(\{1,2\}\). Padding is chosen so that stride-1 layers preserve the window
+length; with stride 2, the first layer halves the time resolution and the
+output is linearly interpolated back to 256 samples. Each configuration is
+first screened by training from scratch for 128 mini-batches (8{,}192
+windows, about 27\% of one epoch) with each of seeds 0, 1 and 2. For every
+model, the configuration with the lowest mean validation MSE over the three
+seeds is selected. The selected configuration is then retrained from scratch
+for five full epochs with each of the three seeds, and we report the mean and
+standard deviation of the test metrics over seeds.
+
+\subsection{Evaluation metrics}
+
+Let \(\hat y_i\) and \(y_i\) denote the prediction and reference in raw
+EEG units for test window \(i\), and let \(j(i)\) be its trial. The
+reference scale \(s_j\) is the standard deviation of the high-pass-filtered,
+trimmed reference EEG in trial \(j\), plus \(10^{-8}\). We report the
+reference-normalized mean squared error,
+
+\begin{equation}
+\label{eq:reference_normalized_mse}
+\mathrm{MSE}_{\mathrm{ref}}
+= \frac{1}{NT}\sum_{i=1}^{N}\sum_{t=1}^{T}
+\left(\frac{\hat y_{i,t}-y_{i,t}}{s_{j(i)}}\right)^2 .
+\end{equation}
+Each window contributes equally. For the standardized CNN and the per-trial
+CNN grid search, the prediction and target are already in these normalized
+units. For the U-Net, the model uses a fixed training EEG scale at inference.
+We restore its prediction to raw EEG units and apply the test-trial reference
+scale only when scoring. We also report
+the mean per-window Pearson correlation,
+
+\begin{equation}
+\bar r = \frac{1}{N}\sum_{i=1}^{N}
+\frac{\sum_t (\hat y_{i,t}-\bar{\hat y}_i)(y_{i,t}-\bar y_i)}
+{\big\|\hat y_i-\bar{\hat y}_i\big\|_2\,\big\|y_i-\bar y_i\big\|_2},
+\end{equation}
+where bars denote the mean over the window. Correlation is insensitive to
+amplitude and offset and therefore measures waveform similarity, whereas MSE
+also penalizes amplitude errors. The contaminated input \(x_i\), scored
+directly against \(y_i\), provides the no-denoising baseline, and each model's
+MSE is also expressed as a percentage reduction,
+\(100\,(1-\mathrm{MSE}_{\text{model}}/\mathrm{MSE}_{\text{input}})\).
+With the reference variance as the power scale, we additionally
+report the signal-to-error ratio
+\(\mathrm{SER}=10\log_{10}(1/\mathrm{MSE}_{\mathrm{ref}})\) in decibels. We also report the
+parameter count of each model as a measure of model size. Because the
+reference channel is recorded at a different electrode site, all metrics
+measure agreement with an approximate reference rather than true artifact
+removal.
+
+For all three settings, we compare model pairs using an exact two-sided
+paired sign-flip test~\cite{winkler2014permutation} on the five held-out trials (19--23). For each trial,
+we stitch predictions from non-overlapping windows and compute one
+reference-normalized MSE and one whole-trial Pearson \(r\). In the
+multi-seed settings, we average checkpoint scores within each model and
+trial before forming paired differences. The standardized setting uses
+one checkpoint per model. These trial-level scores use a different
+aggregation from the window-level comparison tables.
+
+Let \(d_j\) be the difference between two model scores on trial \(j\).
+Under the null assumption of sign symmetry of the paired differences,
+we enumerate all \(2^5\) sign assignments and compute
+\[
+p = \frac{1}{2^5}\sum_{\boldsymbol{\epsilon}\in\{-1,1\}^5}
+\mathbf{1}\!\left\{\left|\sum_{j=1}^{5}\epsilon_j d_j\right|
+\geq \left|\sum_{j=1}^{5}d_j\right|\right\}.
+\]
+We apply Holm correction~\cite{holm1979sequential} across pairs A--B, A--C, and B--C separately
+for each metric and experimental setting. With five trials, the smallest
+possible two-sided unadjusted \(p\)-value is \(0.0625\).
 
 \section{Numerical Experiments}
 
-\subsection{Lightweight CNN comparison}
+\subsection{Single-seed CNN comparison}
+\label{sec:cnn}
 
-Table~\ref{tab:cnn_results} reports the
-historical three-seed CNN experiment.
-The EEG-only CNN achieved the lowest MSE
-and highest correlation, followed by
-Motion-Adaptive and early fusion.
+
+Table~\ref{tab:cnn_results} reports the test results. Training and validation curves, and a discussion of the number of epochs, are
+given in Appendix~D. All three CNNs removed
+about 88\% of the error of the contaminated input, an SER gain of about
+9.4\,dB, and raised correlation by about 0.05. The differences between the
+models are small: Motion-Adaptive fusion achieved the lowest MSE, about 4\%
+below EEG-only, while EEG-only achieved the highest correlation.
 
 \begin{table}[!htbp]
-\caption{Historical CNN test results
-(mean $\pm$ standard deviation over three seeds).
-Lower MSE and higher correlation are better.}
+\caption{CNN test results (single seed, 30 epochs). MSE (rel.) is the error
+power relative to the power of the clean EEG in each trial, and
+SER $=10\log_{10}(1/\mathrm{MSE})$ is the signal-to-error ratio.
+Lower MSE and higher SER and correlation are better. A variant of Model C that uses multiplicative instead of concatenation fusion
+is reported in Appendix~C.}
 \label{tab:cnn_results}
 \centering
 \small
-\begin{tabular}{lccc}
+\begin{tabular}{lccccc}
 \toprule
-Model & Test MSE & Correlation & Params. \\
+Model & MSE (rel.) & SER (dB) & vs input & Correlation & CPU ms \\
 \midrule
-No denoising
-& 0.017190 & 0.7390 & -- \\
-EEG-only
-& \textbf{0.002256 $\pm$ 0.000120}
-& \textbf{0.7619 $\pm$ 0.0022}
-& 14,881 \\
-EEG+IMU
-& 0.002875 $\pm$ 0.000149
-& 0.7360 $\pm$ 0.0098
-& 16,225 \\
-Motion-Adaptive
-& 0.002521 $\pm$ 0.000089
-& 0.7496 $\pm$ 0.0004
-& 37,825 \\
+No denoising & 3.862 & $-5.9$ & -- & 0.7390 & -- \\
+EEG-only & 0.450 & $+3.5$ & $-88.4\%$ & \textbf{0.7892} & 0.077 \\
+EEG+IMU & 0.440 & $+3.6$ & $-88.6\%$ & 0.7872 & 0.080 \\
+Motion-Adaptive & \textbf{0.430} & $\mathbf{+3.7}$ & $\mathbf{-88.9\%}$ & 0.7869 & 0.154 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Relative to the contaminated input, the three
-models reduced MSE by 86.9\%, 83.3\%, and
-85.3\%, respectively. However, early fusion
-slightly decreased correlation relative to
-the unprocessed input (0.736 versus 0.739).
-Thus, lower MSE does not necessarily imply
-better waveform similarity.
+The standardized trial scores came from the archived plots, which report three decimal places.
+In A--B, A--C, B--C order, Holm-adjusted \(p\)-values were \((0.8750,0.8750,0.5625)\)
+for MSE and \((1.0000,1.0000,1.0000)\) for Pearson \(r\).
+
+CPU latency is the median of 300 forward passes after 50 warm-up passes
+on an Apple M3 with PyTorch 2.15.0, one thread, and batch size 1. Each pass
+uses a 256-sample window and excludes preprocessing and file I/O. We use
+initialized weights with the standardized architectures because the original
+checkpoints are unavailable.
+
+Appendix~E shows the single-seed CNN outputs for an individual held-out
+trial (Fig.~\ref{fig:eeg19}).
 
 
 
-\subsection{Hyperparameter and EEG-gate experiments}
+\subsection{Matched CNN grid search}
+\label{sec:grid}
 
-In the updated single-run BatchNorm grid search,
-EEG-only achieved test MSE
-\(2.097\times10^{-5}\), compared with
-\(3.175\times10^{-4}\) for early fusion and
-\(2.771\times10^{-5}\) for Motion-Adaptive.
-The corresponding correlations were
-0.722, 0.067, and 0.614, respectively,
-versus 0.739 without denoising.
-
-The selected early-fusion configuration
-used kernel size 5, stride 1, and dilation 2;
-Motion-Adaptive used kernel size 7, stride 2,
-and dilation 1. EEG-only retained its default
-settings. These single-run results again
-favored EEG-only in MSE, although all three
-correlations were below the unprocessed
-baseline.
-
-An additional EEG feature gate in the
-Motion-Adaptive CNN achieved test MSE
-\(3.099\times10^{-5}\) and correlation
-0.619 in a separate single-seed experiment.
-Because its selected hyperparameters differed,
-the comparison does not isolate the
-effect of the additional gate.
-
-\subsection{Supplementary U-Net comparison}
-
-We evaluated matched residual U-Net
-architectures over three random seeds
-and five epochs. Table
-\ref{tab:unet_results} summarizes
-the held-out test performance.
+Table~\ref{tab:matched_cnn_grid} reports the held-out results of the
+configurations selected on the validation trials.
 
 \begin{table}[!htbp]
-\caption{Residual U-Net results
-(mean $\pm$ standard deviation over
-three seeds). MSE values are scaled
-by \(10^{-5}\).}
-\label{tab:unet_results}
+\caption{CNN grid-search test results (mean $\pm$ standard deviation over
+three retraining seeds, five epochs). The configuration lists kernel size,
+stride and dilation selected on the validation trials; metrics are defined as
+in Table~\ref{tab:cnn_results}. Same timing protocol for the grid-selected models is used, and the reported CPU time is mean of the three trained checkpoint's median latencies.}
+\label{tab:matched_cnn_grid}
 \centering
 \small
-\begin{tabular}{lcc}
+\begin{tabular}{lcccccc}
 \toprule
-Model & MSE ($\times10^{-5}$) & Correlation \\
+Model & Config. & MSE (rel.) & SER (dB) & vs input & Correlation & CPU ms \\
 \midrule
-No denoising & 12.586 & 0.739 \\
-EEG-only &
-\textbf{1.480 $\pm$ 0.033} &
-\textbf{0.785 $\pm$ 0.008} \\
-EEG+IMU &
-26.501 $\pm$ 18.133 &
-0.562 $\pm$ 0.026 \\
-Motion-Adaptive &
-1.725 $\pm$ 0.010 &
-0.765 $\pm$ 0.003 \\
+No denoising & -- & 3.862 & $-5.9$ & -- & 0.7390 & -- \\
+EEG-only & 7, 1, 2 & 0.448 $\pm$ 0.003 & $+3.5$ & $-88.4\%$ & 0.7874 $\pm$ 0.0020 & 0.232 \\
+EEG+IMU & 7, 1, 2 & 0.431 $\pm$ 0.002 & $+3.7$ & $-88.8\%$ & 0.7885 $\pm$ 0.0016 & 0.240 \\
+Motion-Adaptive & 7, 1, 2 & \textbf{0.420 $\pm$ 0.004} & $\mathbf{+3.8}$
+  & $\mathbf{-89.1\%}$ & \textbf{0.7930 $\pm$ 0.0031} & 0.462 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The EEG-only U-Net achieved the lowest
-MSE and highest correlation. The
-Motion-Adaptive U-Net performed close
-to EEG-only, while the early-fusion
-U-Net showed substantially larger error
-and variability across seeds.
-These results provide an additional architecture
-comparison, but the U-Net models were trained for
-only five epochs. Therefore, the observed ranking
-applies to the tested configurations and does not
-establish the relative performance of fully
-converged architectures.
+We computed the grid-search trial scores from the saved checkpoints.
+In A--B, A--C, B--C order, Holm-adjusted \(p\)-values were \((0.4375,0.3750,0.3750)\)
+for MSE and \((0.5000,0.3750,0.3750)\) for Pearson \(r\).
+
+After tuning, the ranking was consistent across metrics: Motion-Adaptive
+fusion had about 6\% lower MSE than EEG-only and 2.5\% lower than early
+fusion, as well as the highest correlation, and early fusion outperformed
+EEG-only on both metrics. The MSE gaps are several times larger than the
+seed-to-seed standard deviations, whereas the correlation gains are at most
+0.006.
 
 \section{Discussion}
 
-Across the tested CNN and U-Net configurations,
-adding accelerometer information did not
-outperform EEG-only denoising. However,
-Motion-Adaptive consistently outperformed
-early fusion in the reported comparisons.
-This suggests that sensor-fusion design
-matters, although architectural differences
-prevent attributing the improvement solely
-to the gating mechanism.
+Motion-Adaptive had the lowest MSE in both experiments. All models removed about 88\% of the error, and the best fusion model gained only 0.2--0.3 \, dB of SER over EEG-only. In the untuned run, the IMU models had lower training loss (0.162 and 0.144 versus 0.192) and similar best validation MSE (0.230 and 0.231 versus 0.229). EEG-only retained the highest correlation, suggesting motion primarily improved training fit. After tuning across three seeds, fusion gains were consistent across metrics. All models selected dilation 2, widening their receptive fields. Fusion models gained more than EEG-only, and gating modestly improved on concatenation.
 
-The historical CNN results require caution:
-their normalization used reference EEG
-statistics, which are unavailable during
-ordinary inference. Consequently, they
-are exploratory and their absolute MSE
-values should not be compared directly
-with the later unnormalized experiments.
-
-Further limitations include the small dataset,
-the use of a nearby electrode as an imperfect
-reference, and evaluation averaged over
-windows with potentially different artifact
-levels. Trial-level splitting prevents
-window overlap across sets but does not
-guarantee participant independence.
-The grid-search results use one run, while
-the U-Net comparison uses only five epochs.
-Finally, parameter count measures model
-size but does not establish real-time
-wearable performance.
-
+Limitations include the small dataset, the imperfect reference electrode, and metrics averaged across artifact levels. Both experiments use per-trial reference scaling. Deployment would require a scale estimated from the noisy input or training data. Splitting by trial prevents window overlap across sets, but participant independence remains uncertain. Both experiments use one held-out split. The first uses one seed, and the grid uses short screening and five training epochs. Parameter count measures model size, while real-time wearable performance remains unverified.
 
 \section{Conclusions}
 
+
 We compared three lightweight CNNs for
 motion-artifact EEG denoising.
-EEG-only achieved the strongest overall
-performance in the reported experiments,
-while Motion-Adaptive fusion generally
-outperformed early fusion. Supplementary
-experiments showed similar rankings,
-but the limited data and training settings
-restrict generalization. The findings
-highlight that adding motion sensors
-does not guarantee improved denoising
-and that fusion design warrants
-further investigation.
-
-
+All models removed about 88--89\% of the reconstruction error. Motion-Adaptive
+fusion was consistently the most accurate, and after tuning it was best on
+every metric, but its gains over EEG-only were small; the limited data and
+training settings restrict generalization. The findings suggest that motion
+sensors help EEG denoising mainly when their features are fused adaptively,
+and that fusion design warrants further investigation.
 
 % References
 \begin{thebibliography}{9}
@@ -436,17 +425,321 @@ PhysioNet.
 \newblock Motion Artifact Contaminated fNIRS and EEG Data.
 \newblock \url{https://physionet.org/content/motion-artifact/1.0.0/}.
 
+\bibitem{sweeney2012validating}
+K.~T. Sweeney, H.~Ayaz, T.~E. Ward, M.~Izzetoglu, S.~F. McLoone, and B.~Onaral.
+\newblock A methodology for validating artifact removal techniques for
+physiological signals.
+\newblock \emph{IEEE Transactions on Information Technology in Biomedicine},
+16(5):918--926, 2012.
+
+\bibitem{sweeney2012review}
+K.~T. Sweeney, T.~E. Ward, and S.~F. McLoone.
+\newblock Artifact removal in physiological signals---practices and
+possibilities.
+\newblock \emph{IEEE Transactions on Information Technology in Biomedicine},
+16(3):488--500, 2012.
+
+\bibitem{beach2021imu}
+C.~Beach, M.~Li, E.~Balaban, and A.~J. Casson.
+\newblock Motion artefact removal in electroencephalography and
+electrocardiography by using multichannel inertial measurement units and
+adaptive filtering.
+\newblock \emph{Healthcare Technology Letters}, 8(5):128--138, 2021.
+\newblock \url{https://doi.org/10.1049/htl2.12016}.
+
+
+\bibitem{ronneberger2015unet}
+Olaf Ronneberger, Philipp Fischer, and Thomas Brox.
+\newblock U-Net: Convolutional Networks for Biomedical Image Segmentation.
+\newblock In \textit{Medical Image Computing and Computer-Assisted
+Intervention (MICCAI)}, Lecture Notes in Computer Science, vol.~9351,
+pp.~234--241. Springer, 2015.
+\newblock \url{https://doi.org/10.1007/978-3-319-24574-4_28}.
+
+\bibitem{winkler2014permutation}
+Anderson M.~Winkler, Gerard R.~Ridgway, Matthew A.~Webster,
+Stephen M.~Smith, and Thomas E.~Nichols.
+\newblock Permutation inference for the general linear model.
+\newblock \textit{NeuroImage}, 92:381--397, 2014.
+\newblock \url{https://doi.org/10.1016/j.neuroimage.2014.01.060}.
+
+\bibitem{holm1979sequential}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \textit{Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
+\newblock \url{https://www.jstor.org/stable/4615733}.
+
 \end{thebibliography}
 
 
 
 \section*{Appendix}
-Any descriptions about supplementary materials go here.
 
+\subsection*{A. Architecture diagrams}
+Figures~\ref{fig:m1}--\ref{fig:m3} show the channel dimensions of each
+lightweight CNN. Every convolution uses kernel size 7; BN denotes BatchNorm. The grid search
+selected dilation 2 for all three models, which does not change the parameter
+counts.
 
-\newpage
+\begin{figure}[!htbp]
+\centering
+% latexmk prepares the vector exports from these SVG sources.
+\reportsvg{figures/M1}
+\caption{Model A: EEG-only CNN (single-channel EEG input, 15{,}073
+parameters). Channel widths are shown inside each block.}
+\label{fig:m1}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\reportsvg{figures/M2}
+\caption{Model B: EEG+IMU early-fusion CNN (16{,}417 parameters). The six
+accelerometer channels are stacked with the EEG as a seven-channel input.}
+\label{fig:m2}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\reportsvg{figures/M3}
+\caption{Model C: Motion-Adaptive CNN (1 EEG + 6 accelerometer input
+channels in separate encoders, 38{,}146 parameters). The motion
+features are gated by a sigmoid and the EEG features are scaled by the learned
+scalar $\alpha$ before concatenation and decoding.}
+\label{fig:m3}
+\end{figure}
+
+\subsection*{B. Supplementary residual U-Net study}
+
+To test whether a larger architecture changes the comparison, we trained
+residual U-Net versions of Models A, B and C. We use a single EEG scale
+\(s_0\), estimated as the standard deviation of the noisy training EEG.
+The noisy input and training target are divided by \(s_0\), and the same
+input scale is used on validation and test trials. Each IMU axis is z-scored
+within its trial. The three variants use fixed kernel size 7, dilation 1,
+BatchNorm1d, and five epochs per seed (0, 1, 2). We select each checkpoint
+by validation MSE.
+
+\paragraph{Encoder and input fusion.}
+All three models operate on one-second windows of 256 samples. At full
+resolution, the encoder applies two blocks, each consisting of a
+kernel-7 temporal convolution, BatchNorm1d, and ReLU. Each lower level
+begins with a stride-2 convolution and then applies two such blocks.
+This gives temporal resolutions of 256, 128, and 64 samples.
+
+Model A encodes one EEG channel. Model B concatenates EEG and the six
+accelerometer channels along the channel axis before encoding. Both
+use encoder widths of 16, 32, and 64 channels. Model C uses a separate
+EEG encoder of the same widths and an IMU encoder of widths 8, 16, and 32.
+For Model C, let \(E_\ell\) and \(I_\ell\) be the encoder outputs at level
+\(\ell\). A same-padded kernel-7 convolution on \(I_\ell\) followed by a
+sigmoid produces one weight per IMU feature channel and time point.
+The model multiplies these weights into \(I_\ell\) and multiplies
+\(E_\ell\) by a learned scalar \(\alpha\) shared across the three levels.
+The level-specific fusion is
+\begin{equation}
+F_\ell = P_\ell\!\left(
+  [\,\alpha E_\ell,\ I_\ell \odot \sigma(G_\ell(I_\ell))\,]
+\right),
+\end{equation}
+where \(G_\ell\) is the gate convolution, brackets denote channel
+concatenation, and \(P_\ell\) is a \(1\times1\) convolution. The
+projection mixes channels at each time point, reducing the concatenated
+widths from 24, 48, and 96 to 16, 32, and 64, respectively.
+
+\paragraph{Decoder and residual output.}
+Let \(Z_\ell\) denote the feature map supplied to the decoder at level
+\(\ell\). For A and B, \(Z_\ell\) is the corresponding output of the
+single encoder. For C, \(Z_\ell=F_\ell\) at all three levels, including
+the bottleneck. Starting with \(D_3=Z_3\), the decoder computes
+\[
+D_\ell = H_\ell\left([\operatorname{Up}(D_{\ell+1}), Z_\ell]\right),
+\qquad \ell=2,1,
+\]
+where \(\operatorname{Up}\) linearly interpolates to the skip length
+(128 or 256 samples) and \(H_\ell\) consists of two
+Conv1d--BatchNorm1d--ReLU blocks. The decoder concatenates the upsampled
+and skip maps along channels, mapping 96 channels to 32 at level 2
+and 48 to 16 at level 1. A zero-initialized \(1\times1\) convolution
+maps the final 16 channels to the artifact estimate \(\hat n_i\).
+We subtract that estimate on the normalized scale and return the
+prediction in raw EEG units:
+\begin{equation}
+\label{eq:residual}
+\hat y_i = s_0\bigl(x_i/s_0-\hat n_i\bigr).
+\end{equation}
+Zero initialization makes the initial prediction equal to the input
+EEG. Figures~\ref{fig:u1}--\ref{fig:u3} show each model's data flow.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/unet_model_a_eeg_only.png}
+\caption{EEG-only residual U-Net (128{,}417 parameters).}
+\label{fig:u1}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/unet_model_b_early_fusion.png}
+\caption{Early-fusion residual U-Net (129{,}089 parameters). The EEG and six
+accelerometer channels are concatenated before encoding.}
+\label{fig:u2}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/unet_model_c_motion_adaptive.png}
+\caption{Motion-Adaptive residual U-Net (169{,}626 parameters). Separate
+encoders apply sigmoid gates to the IMU features and fuse them with the scaled EEG
+features at every resolution.}
+\label{fig:u3}
+\end{figure}
+
+\paragraph{Evaluation and inference latency.}
+Table~\ref{tab:unet_power_latency} reports the reference-normalized MSE
+defined in Eq.~\eqref{eq:reference_normalized_mse}.
+
+We timed CPU forward passes on an Apple M3 using PyTorch 2.15.0
+with one intra-op thread, batch size 1, and one 256-sample window from
+the first held-out trial. Each checkpoint ran in evaluation and inference
+mode for 50 warm-up passes and 300 timed passes. The table reports the
+mean of the three checkpoint medians. Timing includes the model's EEG
+scaling and residual reconstruction and excludes file I/O and signal
+preprocessing.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Held-out residual U-Net results. MSE and Pearson correlation are
+mean \(\pm\) standard deviation over three seeds. Latency is in milliseconds
+per window.}
+\label{tab:unet_power_latency}
+\begin{tabular}{lccc}
+\toprule
+Model & Reference-power MSE & Pearson \(r\) & CPU ms \\
+\midrule
+No denoising & 3.8616 & 0.7390 & -- \\
+A (EEG-only) & \textbf{0.4253 $\pm$ 0.0148} & \textbf{0.7950 $\pm$ 0.0051} & 0.282 \\
+B (Early fusion) & 0.4326 $\pm$ 0.0253 & 0.7887 $\pm$ 0.0102 & 0.280 \\
+C (Motion-Adaptive) & 0.4589 $\pm$ 0.0123 & 0.7780 $\pm$ 0.0044 & 0.461 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We computed the U-Net trial scores from the saved checkpoints.
+In A--B, A--C, B--C order, Holm-adjusted \(p\)-values were \((0.6250,0.1875,0.2500)\)
+for MSE and \((0.6250,0.1875,0.2500)\) for Pearson \(r\).
+
+\clearpage
+\subsection*{C. Multiplicative-gate variant of the Motion-Adaptive CNN}
+
+We also trained a variant of Model C in which the motion features only
+modulate the EEG features instead of being concatenated with them (Model D).
+The two encoders are unchanged. The gate is a kernel-7 convolution followed by
+a $\tanh$, and its output rescales the EEG features:
+\begin{equation}
+\hat y_i = D\!\left(h_x \odot \bigl(1 + \tanh(G(h_m))\bigr)\right),
+\end{equation}
+where $h_x=E_x(x_i)$, $h_m=E_m(m_i)$ and $\odot$ is elementwise
+multiplication. The scale $1+\tanh(\cdot)$ lies in $(0,2)$ for every channel
+and time step and equals one when the gate output is zero, so the model starts
+close to an EEG-only network. The decoder $D$ receives 32 channels instead of
+64, and there is no scalar $\alpha$. This gives 30{,}977 parameters, compared
+with 38{,}146 for Model C (Figure~\ref{fig:m4}).
+
+\begin{figure}[!htbp]
+\centering
+\reportsvg{figures/M4}
+\caption{Model D: multiplicative-gate Motion-Adaptive CNN (30{,}977
+parameters). The IMU features pass through a tanh gate, and the EEG features
+are multiplied by one plus the gate output before decoding.}
+\label{fig:m4}
+\end{figure}
+
+Model D uses the same configuration and protocol as the single-seed comparison
+(kernel size 7, stride 1, dilation 1, seed 0, 30 epochs, checkpoint selected
+by validation MSE). Table~\ref{tab:mult_results} compares it with the three
+CNNs of Table~\ref{tab:cnn_results}. Model D reduced the MSE of the
+contaminated input by 88.7\%, which places it between EEG+IMU and
+Motion-Adaptive on MSE, and it reached the highest correlation of the four
+models (0.7907). Its validation MSE was lowest at epoch 15 (0.235), after
+which it fluctuated without improving, as it did for the other models. With a
+single seed, these differences of about 0.005 in MSE and 0.002 in correlation
+are small and should not be read as a ranking.
+
+\begin{table}[!htbp]
+\caption{Test results of the multiplicative-gate variant (Model D) against the
+CNNs of Table~\ref{tab:cnn_results} (single seed, 30 epochs).}
+\label{tab:mult_results}
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Model & MSE (rel.) & SER (dB) & vs input & Correlation & Params \\
+\midrule
+No denoising & 3.862 & $-5.9$ & -- & 0.7390 & -- \\
+EEG-only & 0.450 & $+3.5$ & $-88.4\%$ & 0.7892 & 15{,}073 \\
+EEG+IMU & 0.440 & $+3.6$ & $-88.6\%$ & 0.7872 & 16{,}417 \\
+Motion-Adaptive (concat.) & \textbf{0.430} & $\mathbf{+3.7}$ & $\mathbf{-88.9\%}$
+  & 0.7869 & 38{,}146 \\
+Motion-Adaptive (mult.) & 0.435 & $+3.6$ & $-88.7\%$ & \textbf{0.7907}
+  & 30{,}977 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+
+\subsection*{D. Training curves and number of epochs}
+
+Figure~\ref{fig:curves} shows the training and validation curves of the
+three lightweight CNNs from the single-seed comparison (seed 0, 30 epochs).
+The training MSE decreases steadily for every model and ends in order of model
+size, at roughly 0.19 for EEG-only, 0.16 for EEG+IMU and 0.145 for
+Motion-Adaptive. The validation MSE behaves differently: it is already close
+to 0.24 after the first epoch, far below the 4.4 of the contaminated input, and
+then fluctuates between about 0.23 and 0.28 for the remaining epochs without a
+downward trend. The three models are indistinguishable on validation MSE
+throughout. Validation correlation is likewise nearly flat, at 0.87--0.88
+compared with 0.82 for the input. EEG-only stays highest, and the correlation
+of Motion-Adaptive declines slightly after roughly epoch 15.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/training_curves.png}
+\caption{Training and validation curves of the three CNNs (single seed, 30
+epochs). Left: training (solid) and validation (dashed) MSE on a logarithmic
+axis. Middle: validation MSE on a linear axis, with the contaminated input
+(no denoising) shown as a dashed grey line. Right: validation correlation.
+MSE is relative to the clean-EEG power and is computed on the validation
+trials (16--18).}
+\label{fig:curves}
+\end{figure}
+
+These curves bear on the choice of 30 epochs. Almost all of the denoising is
+learned within the first few epochs, and additional training lowers only the
+training loss. The gap between training and validation loss therefore widens
+with every epoch, and it is largest for the models with the most capacity.
+
+\subsection*{E. Held-out trial example}
+
+Figure~\ref{fig:eeg19} shows the outputs on held-out trial~19. The input
+contains four bursts of motion artifact, which appear as slow drifts several
+times larger than the EEG. All three models remove the bursts and track the
+reference closely, including its fast oscillations.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/eeg_19.png}
+  \caption{Denoising of held-out trial~19 (left: full trial; right: 68--78\,s).
+  Top: contaminated input (red); below: EEG-only, EEG+IMU and Motion-Adaptive
+  outputs (blue, orange, green). The reference is shown in grey, and each panel
+  reports its single-trial MSE and correlation (cc).}
+  \label{fig:eeg19}
+\end{figure}
+
+\clearpage
 \section*{Use of AI}
-Please describe in a paragraph how you have used AI to accomplish this project. If you have not used AI, please indicate it here. 
+Please describe in a paragraph how you have used AI to accomplish this project. If you have not used AI, please indicate it here.
 
 \section*{Contest for Information Sharing}
 As part of this course, we may share selected project materials (e.g., reports, presentation slides, and presentation recordings) on the course webpage as learning resources for future students. Additionally, we may use anonymized project information for internal statistical analysis of course outcomes. Please indicate your preferences below. \textit{Your choices will not affect your grade in any way.}
@@ -475,9 +768,9 @@ As part of this course, we may share selected project materials (e.g., reports, 
 
 \begin{itemize}
 	\item Group number:
-	\item Names of group members: 
-	\item Signature of of group members: 
-	\item Date: 
+	\item Names of group members:
+	\item Signature of of group members:
+	\item Date:
 \end{itemize}
 
 \end{document}

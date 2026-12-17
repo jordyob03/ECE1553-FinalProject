@@ -15,7 +15,7 @@ Outputs (in results/):
 """
 import argparse
 from copy import deepcopy
-from itertools import product
+from itertools import islice, product
 import json
 from pathlib import Path
 
@@ -90,7 +90,7 @@ def summarize(rows, history, base, base_val, out, n_seeds):
 
 
 
-def fit(cls, config, data, device, epochs, lr, seed, label):
+def fit(cls, config, data, device, epochs, lr, seed, label, max_batches=None):
     torch.manual_seed(seed)
     model = cls(**config).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
@@ -101,14 +101,16 @@ def fit(cls, config, data, device, epochs, lr, seed, label):
     for epoch in range(1, epochs + 1):
         model.train()
         total = torch.zeros((), device=device)
-        for x, m, y in loader:
+        seen = 0
+        for x, m, y in islice(loader, max_batches):
             x, m, y = x.to(device), m.to(device), y.to(device)
             opt.zero_grad()
             loss = torch.nn.functional.mse_loss(model(x, m), y)
             loss.backward()
             opt.step()
             total += loss.detach() * len(x)
-        train_loss = total.item() / len(data["train"])
+            seen += len(x)
+        train_loss = total.item() / seen
         val = evaluate(model, data["val"], device)
         history["train_loss"].append(train_loss)
         history["val_mse"].append(val["mse"])
