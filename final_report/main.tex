@@ -5,12 +5,12 @@
 \usepackage[final]{neurips}
 \setcitestyle{numbers,square}
 % to avoid loading the natbib package, add option nonatbib:
-%    \usepackage[nonatbib]{neurips}
+%    \usepackage[nonatbib]{neurip}
 
 
 \usepackage[utf8]{inputenc} % allow utf-8 input
 \usepackage[T1]{fontenc}    % use 8-bit T1 fonts
-\usepackage{hyperref}       % hyperlinks
+\usepackage{hyperref}      % hyperlinks
 \usepackage{url}            % simple URL typesetting
 \usepackage{graphicx}
 \usepackage{booktabs}       % professional-quality tables
@@ -31,7 +31,7 @@
     \includesvg[width=\linewidth,inkscapelatex=false]{#1.svg}%
   }%
 }
-\title{Does Motion Sensing Help? Accelerometer-Assisted EEG Denoising\\ with Lightweight CNNs}
+\title{Does Motion Sensing Help Accelerometer-Assisted EEG Denoising\\ with Lightweight CNNs}
 
 
 % The \author macro works with any number of authors. There are two commands
@@ -44,10 +44,10 @@
 
 
 \author{%
-  Name\\
+  Yixuan Tang\\
   Department of ECE\\
   University of Toronto\\
-  \texttt{email} \\
+  \texttt{yxuan.tang@mail.utoronto.ca} \\
   % more authors
   \And
   Jordyn O'Brien\\
@@ -118,15 +118,17 @@ All team members contributed to the creation of the presentation slides and the 
 
 
 
+
 \section{Introduction}
 
-Movement can disturb electrode contact and introduce \review{EEG} artifacts \st{into electroencephalography (EEG)} \citep{sweeney2012review} . Accelerometers \st{provide measurements of movement that} may help distinguish these artifacts from underlying EEG activity \citep{beach2021imu} . We compare three lightweight CNN denoisers: an EEG-only baseline, an EEG+IMU early-fusion model, and a Motion-Adaptive \st{model that learns} \review{CNNs} to \st{weight} \review{test whether} motion \st{features. Our objective is to determine whether accelerometer information improves denoising} \review{input helps} and whether adaptive \st{fusion is preferable to direct} \review{weighting improves on} concatenation. We \st{evaluate denoising accuracy,} \review{assess reconstruction,} waveform similarity, and model size, as well as the inference latencies, and \review{use a grid search to} test \st{the robustness of the comparison with a hyperparameter grid search.} \review{robustness.}
+Movement can disturb electrode contact and introduce EEG artifacts \citep{sweeney2012review} . Accelerometers may help distinguish these artifacts from underlying EEG activity \citep{beach2021imu} . We compare three lightweight CNN denoisers: an EEG-only baseline, an EEG+IMU early-fusion model, and a Motion-Adaptive CNN to test whether motion input helps and whether adaptive weighting improves on concatenation. We assess reconstruction, waveform similarity, and model size, as well as the inference latencies, and use a grid search to test robustness.
 
 \section{Preliminaries and Problem Formulation}
 
 \subsection{Dataset}
 
-\st{We use the PhysioNet} \review{PhysioNet's} \emph{Motion Artifact Contaminated fNIRS and EEG Data} \st{collection} \review{contains 23 trials of about nine minutes each} \citep{physionetmotion,sweeney2012validating} . \st{Its 23 trials (about nine minutes each) contain two} \review{Two} nearby prefrontal EEG \st{channels, originally} \review{channels were} sampled at \st{\mbox{\(2048\,\mathrm{Hz}\)} ,} \review{2048 Hz} and two triaxial \st{accelerometers, originally sampled} \review{accelerometers} at \st{\mbox{\(200\,\mathrm{Hz}\)} , giving six motion channels.} \review{200 Hz.} We use \texttt{eeg\_2} as \st{the contaminated} input and \texttt{eeg\_1} as the \review{reference, which approximates} clean \st{reference. Because the electrodes occupy} \review{EEG at a} different \st{locations, the reference is an approximation rather than artifact-free ground truth.} \review{electrode site.}
+PhysioNet's \emph{Motion Artifact Contaminated fNIRS and EEG Data} contains 23 trials of about nine minutes each \citep{physionetmotion,sweeney2012validating} . Two nearby prefrontal EEG channels were sampled at 2048 Hz and two triaxial accelerometers at 200 Hz. We use \texttt{eeg\_2} as input and \texttt{eeg\_1} as the reference, which approximates clean EEG at a different electrode site.
+
 
 \subsection{Signal model and task}
 
@@ -629,7 +631,7 @@ We computed the U-Net trial scores from the saved checkpoints.
 In A--B, A--C, B--C order, Holm-adjusted \(p\)-values were \((0.6250,0.1875,0.2500)\)
 for MSE and \((0.6250,0.1875,0.2500)\) for Pearson \(r\).
 
-\clearpage
+
 \subsection*{C. Multiplicative-gate variant of the Motion-Adaptive CNN}
 
 We also trained a variant of Model C in which the motion features only
@@ -687,7 +689,7 @@ Motion-Adaptive (mult.) & 0.435 & $+3.6$ & $-88.7\%$ & \textbf{0.7907}
 \end{tabular}
 \end{table}
 
-\clearpage
+
 
 \subsection*{D. Training curves and number of epochs}
 
@@ -739,7 +741,7 @@ reference closely, including its fast oscillations.
 
 \clearpage
 \section*{Use of AI}
-Please describe in a paragraph how you have used AI to accomplish this project. If you have not used AI, please indicate it here.
+We used AI tools to assist with code syntax, debugging, and improving code readability and organization. AI was also used to help generate and format graphs and block diagrams, polish the writing in our report, and troubleshoot LaTeX compilation issues. We also used AI to review and refine the outputs to ensure that they accurately represented our implementation and results.
 
 \section*{Contest for Information Sharing}
 As part of this course, we may share selected project materials (e.g., reports, presentation slides, and presentation recordings) on the course webpage as learning resources for future students. Additionally, we may use anonymized project information for internal statistical analysis of course outcomes. Please indicate your preferences below. \textit{Your choices will not affect your grade in any way.}
@@ -749,7 +751,6 @@ As part of this course, we may share selected project materials (e.g., reports, 
 
 \begin{itemize}
 	\item All group members consent to allow the project materials (report, slides, and presentation recording) to be shared on the course page for future students.
-	\item The group members do \textbf{not} consent to allow the project materials (report, slides, and presentation recording) to be shared on the course page for future students.
 \end{itemize}
 
 
@@ -758,19 +759,18 @@ As part of this course, we may share selected project materials (e.g., reports, 
 \textit{Please keep the item you wish and remove the other one.}
 \begin{itemize}
 	\item All group members consent to allow anonymized information about the project (e.g., topic, methods, outcomes, grades) to be used by the instructor for statistical analysis and course improvement.
-	\item The group members do \textbf{not} consent to allow anonymized information about the project (e.g., topic, methods, outcomes, grades) to be used by the instructor for statistical analysis and course improvement.
 \end{itemize}
 
-\subsection*{Optional Comments}
-\textit{Please list any specific conditions or comments here.}
+% \subsection*{Optional Comments}
+% \textit{Please list any specific conditions or comments here.}
 
 \subsection*{Group Identification}
 
 \begin{itemize}
-	\item Group number:
-	\item Names of group members:
-	\item Signature of of group members:
-	\item Date:
+	\item Group number: Group 5
+	\item Names of group members: Jordyn O'Brien, Yixuan Tang, Erica Yu
+	\item Signature of of group members: Jordyn O'Brien, Yixuan Tang, Erica Yu
+	\item Date: Dec 18, 2026
 \end{itemize}
 
 \end{document}
